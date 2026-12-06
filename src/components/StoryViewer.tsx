@@ -17,7 +17,7 @@ const { width, height } = Dimensions.get('window');
 interface StoryViewerProps {
   visible: boolean;
   onClose: () => void;
-  story: { uri: string; type: 'photo' | 'video'; timestamp: number };
+  story: { uri: string; type: 'photo' | 'video'; timestamp: number; sticker?: string };
   userName: string;
   userAge: number;
   onDelete?: () => void;
@@ -109,6 +109,7 @@ export const StoryViewer: React.FC<StoryViewerProps> = ({
       <StatusBar barStyle="light-content" backgroundColor="#000" />
       <View style={styles.container}>
         <Image source={{ uri: story.uri }} style={styles.storyImage} />
+        {story.sticker ? <Text style={styles.storySticker}>{story.sticker}</Text> : null}
 
         {/* Dark overlay */}
         <View style={styles.overlay} />
@@ -196,6 +197,16 @@ const styles = StyleSheet.create({
     width: width,
     height: height,
     resizeMode: 'contain',
+  },
+  storySticker: {
+    position: 'absolute',
+    top: 140,
+    left: 24,
+    fontSize: 72,
+    zIndex: 5,
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 1, height: 2 },
+    textShadowRadius: 5,
   },
   overlay: {
     ...StyleSheet.absoluteFillObject,

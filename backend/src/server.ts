@@ -562,6 +562,7 @@ app.post('/stories', authenticate, async (req: AuthRequest, res, next) => {
   try {
     const body = z.object({
       mediaUrl: z.string().startsWith('data:image/').max(5_500_000),
+      sticker: z.string().max(20).optional(),
     }).parse(req.body);
     const database = await readDatabase();
     const now = new Date();
@@ -569,6 +570,7 @@ app.post('/stories', authenticate, async (req: AuthRequest, res, next) => {
       id: createId(),
       userId: req.user!.id,
       mediaUrl: body.mediaUrl,
+      ...(body.sticker ? { sticker: body.sticker } : {}),
       createdAt: now.toISOString(),
       expiresAt: new Date(now.getTime() + 24 * 60 * 60 * 1000).toISOString(),
     };

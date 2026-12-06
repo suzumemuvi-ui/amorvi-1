@@ -26,6 +26,7 @@ interface AddStoryModalProps {
     uri: string;
     type: 'photo' | 'video';
     timestamp: number;
+    sticker?: string;
   }) => void;
 }
 
@@ -34,6 +35,13 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
   onClose,
   onAddStory,
 }) => {
+  const [pendingStory, setPendingStory] = useState<{
+    uri: string;
+    type: 'photo' | 'video';
+  } | null>(null);
+  const [selectedSticker, setSelectedSticker] = useState('');
+  const stickers = ['❤️', '😍', '🔥', '✨', '🌹', '💋'];
+
   const requestCameraPermission = async () => {
     if (Platform.OS === 'android') {
       try {
@@ -80,9 +88,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
       } else if (response.assets && response.assets.length > 0) {
         const asset = response.assets[0];
         if (asset.uri) {
-          onAddStory({ uri: asset.uri, type: 'photo', timestamp: Date.now() });
-          Alert.alert('Success', 'Photo added to your story!');
-          onClose();
+          setPendingStory({ uri: asset.uri, type: 'photo' });
         }
       }
     });
@@ -113,9 +119,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
       } else if (response.assets && response.assets.length > 0) {
         const asset = response.assets[0];
         if (asset.uri) {
-          onAddStory({ uri: asset.uri, type: 'video', timestamp: Date.now() });
-          Alert.alert('Success', 'Video added to your story!');
-          onClose();
+          setPendingStory({ uri: asset.uri, type: 'video' });
         }
       }
     });
@@ -136,12 +140,24 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
         const asset = response.assets[0];
         if (asset.uri) {
           const type = asset.type?.includes('video') ? 'video' : 'photo';
-          onAddStory({ uri: asset.uri, type, timestamp: Date.now() });
-          Alert.alert('Success', `${type} added to your story!`);
-          onClose();
+          setPendingStory({ uri: asset.uri, type });
         }
       }
     });
+  };
+
+  const handleAddStory = () => {
+    if (pendingStory) {
+      onAddStory({ ...pendingStory, timestamp: Date.now(), sticker: selectedSticker });
+      Alert.alert('Success', 'Story added!');
+      closeModal();
+    }
+  };
+
+  const closeModal = () => {
+    setPendingStory(null);
+    setSelectedSticker('');
+    onClose();
   };
 
   return (
@@ -149,15 +165,45 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
       visible={visible}
       animationType="slide"
       transparent={true}
-      onRequestClose={onClose}
+      onRequestClose={closeModal}
     >
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
             <Text style={styles.modalTitle}>Add Story</Text>
-            <TouchableOpacity onPress={onClose}>
+            <TouchableOpacity onPress={closeModal}>
               <Icon name="close" size={28} color="#000" />
             </TouchableOpacity>
+          </View>
+
+          <View style={styles.previewContainer}>
+            {pendingStory && (
+              <>
+                <Image
+                  source={{ uri: pendingStory.uri }}
+                  style={styles.imagePreview}
+                  resizeMode="cover"
+                />
+                {selectedSticker ? (
+                  <Text style={styles.previewSticker}>{selectedSticker}</Text>
+                ) : null}
+              </>
+            )}
+
+            <View style={styles.stickerContainer}>
+              {stickers.map((sticker) => (
+                <TouchableOpacity
+                  key={sticker}
+                  onPress={() => setSelectedSticker(sticker)}
+                  style={[
+                    styles.stickerButton,
+                    selectedSticker === sticker && styles.selectedSticker,
+                  ]}
+                >
+                  <Text style={styles.sticker}>{sticker}</Text>
+                </TouchableOpacity>
+              ))}
+            </View>
           </View>
 
           <View style={styles.optionsContainer}>
@@ -191,6 +237,13 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
               <Text style={styles.optionText}>Choose from Gallery</Text>
             </TouchableOpacity>
           </View>
+
+          <TouchableOpacity
+            onPress={handleAddStory}
+            style={styles.addStoryButton}
+          >
+            <Text style={styles.addStoryButtonText}>Add to Story</Text>
+          </TouchableOpacity>
 
           <View style={styles.infoSection}>
             <Icon name="information-circle-outline" size={20} color="#666" />
@@ -230,10 +283,50 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: '#000',
   },
+  previewContainer: {
+    position: 'relative',
+    height: 300,
+    marginBottom: 20,
+  },
+  imagePreview: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 15,
+  },
+  previewSticker: {
+    position: 'absolute',
+    top: 25,
+    left: 20,
+    fontSize: 64,
+    textShadowColor: 'rgba(0,0,0,0.35)',
+    textShadowOffset: { width: 1, height: 2 },
+    textShadowRadius: 4,
+  },
+  stickerContainer: {
+    position: 'absolute',
+    bottom: 10,
+    left: 10,
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    gap: 10,
+  },
+  stickerButton: {
+    padding: 10,
+    backgroundColor: 'rgba(255, 255, 255, 0.8)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'transparent',
+  },
+  selectedSticker: {
+    borderColor: '#FF1493',
+  },
+  sticker: {
+    fontSize: 18,
+  },
   optionsContainer: {
     paddingHorizontal: 20,
-    paddingVertical: 30,
-    gap: 20,
+    paddingVertical: 10,
+    gap: 15,
   },
   option: {
     flexDirection: 'row',
@@ -254,6 +347,19 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
     color: '#000',
+  },
+  addStoryButton: {
+    backgroundColor: '#FF1493',
+    borderRadius: 15,
+    paddingVertical: 12,
+    marginHorizontal: 20,
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  addStoryButtonText: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    color: '#FFF',
   },
   infoSection: {
     flexDirection: 'row',

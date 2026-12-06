@@ -98,6 +98,7 @@ export type Story = {
   id: string;
   userId: string;
   mediaUrl: string;
+  sticker?: string;
   createdAt: string;
   expiresAt: string;
 };

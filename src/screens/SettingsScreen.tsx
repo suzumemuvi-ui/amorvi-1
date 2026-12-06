@@ -20,7 +20,7 @@ interface SettingsState {
 }
 
 const SettingsScreen = ({ navigation }: { navigation?: any }) => {
-  const { logout } = useAuth();
+  const { logout, user } = useAuth();
   const [settings, setSettings] = useState<SettingsState>({
     notificationsEnabled: true,
     newMessagesEnabled: true,
@@ -101,7 +101,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
                 <Text style={styles.settingItemTitle}>Account</Text>
               </View>
               <View style={styles.settingItemRight}>
-                <Text style={styles.settingItemValue}>jessica@gmail.com</Text>
+                <Text style={styles.settingItemValue}>{user?.email}</Text>
                 <Icon name="chevron-forward" size={20} color="#CCC" />
               </View>
             </TouchableOpacity>

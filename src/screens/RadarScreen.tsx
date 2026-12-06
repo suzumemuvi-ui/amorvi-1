@@ -8,6 +8,7 @@ import {
   Animated,
   Alert,
   Dimensions,
+  Modal,
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
@@ -39,19 +40,16 @@ import {
   type InterestZone,
 } from '../services/radarModes';
 
-import { useAuth } from '../context/AuthContextV2';
 
 const { width, height } = Dimensions.get('window');
 
 const RadarScreen = () => {
   const navigation = useNavigation<any>();
 
-  // Authentication now comes exclusively from AuthContextV2.
-  const { logout } = useAuth();
-
   const mapRef = useRef(null);
 
   const [radarMode, setRadarMode] = useState<RadarMode>('love');
+  const [showPremium, setShowPremium] = useState(false);
   const [currentUserIndex, setCurrentUserIndex] = useState(0);
   const [matchScores, setMatchScores] = useState<
     Record<string, MatchScore>
@@ -564,50 +562,13 @@ const RadarScreen = () => {
   };
 
   /*
-   * Logout is now handled by AuthContextV2.
-   */
-  const handleLogout = () => {
-    Alert.alert(
-      'Logout',
-      'Are you sure you want to logout?',
-      [
-        {
-          text: 'Cancel',
-          style: 'cancel',
-        },
-
-        {
-          text: 'Logout',
-          style: 'destructive',
-
-          onPress: async () => {
-            try {
-              await logout();
-            } catch (error) {
-              console.error(
-                'Logout failed:',
-                error,
-              );
-
-              Alert.alert(
-                'Logout failed',
-                'Unable to logout. Please try again.',
-              );
-            }
-          },
-        },
-      ],
-    );
-  };
-
-  /*
    * Calculate marker position.
    */
   const getMarkerPosition = (
     distance: number,
     idx: number,
   ) => {
-    const maxRadius = 200;
+    const maxRadius = Math.min(width * 0.34, 138);
     const angle = idx * 120;
 
     const radius = Math.min(
@@ -683,8 +644,9 @@ const RadarScreen = () => {
       <LinearGradient
         pointerEvents="box-none"
         colors={[
-          'rgba(108, 91, 123, 0.25)',
-          'rgba(74, 63, 92, 0.18)',
+          'rgba(255, 82, 164, 0.27)',
+          'rgba(95, 74, 154, 0.18)',
+          'rgba(255, 107, 157, 0.22)',
         ]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -819,24 +781,9 @@ const RadarScreen = () => {
               <Icon
                 name="heart"
                 size={40}
-                color="#FF6B9D"
+                color="#FFF"
               />
 
-              <View
-                style={
-                  styles.checkmarkCircle
-                }
-              >
-                <Text
-                  style={{
-                    color: '#FFF',
-                    fontWeight: 'bold',
-                    fontSize: 14,
-                  }}
-                >
-                  ✓
-                </Text>
-              </View>
             </View>
           </View>
 
@@ -870,12 +817,12 @@ const RadarScreen = () => {
                     styles.userMarker,
                     {
                       left:
-                        140 +
+                        Math.min(width * 0.84, 360) / 2 +
                         pos.x -
                         markerSize / 2,
 
                       top:
-                        140 +
+                        Math.min(width * 0.84, 360) / 2 +
                         pos.y -
                         markerSize / 2,
                     },
@@ -946,13 +893,13 @@ const RadarScreen = () => {
                     styles.interestZone,
                     {
                       left:
-                        140 +
+                        Math.min(width * 0.84, 360) / 2 +
                         (zone.longitude -
                           21.4254) *
                           5000,
 
                       top:
-                        140 -
+                        Math.min(width * 0.84, 360) / 2 -
                         (zone.latitude -
                           41.9981) *
                           5000,
@@ -993,39 +940,33 @@ const RadarScreen = () => {
         />
 
         {/* Header */}
-        <View
-          style={
-            styles.headerOverlay
-          }
-        >
-          <View
-            style={
-              styles.headerContent
-            }
-          >
-            <Icon
-              name="heart"
-              size={24}
-              color="#FF6B9D"
-            />
-
-            <Text
-              style={
-                styles.headerTitle
-              }
-            >
-              Amorvi
-            </Text>
+        <View style={styles.headerOverlay}>
+          <View style={styles.headerContent}>
+            <View style={styles.headerHeartCircle}>
+              <Icon name="heart" size={29} color="#FFF" />
+            </View>
+            <View>
+              <Text style={styles.headerTitle}>Amorvi</Text>
+              <Text style={styles.headerSubtitle}>Сподели патувања • Запознај луѓе ✨</Text>
+            </View>
           </View>
-
           <TouchableOpacity
-            onPress={handleLogout}
+            style={styles.headerLogout}
+            onPress={() => setShowPremium(true)}
+            accessibilityRole="button"
+            accessibilityLabel="Open Amorvi Premium"
           >
-            <Icon
-              name="log-out"
-              size={24}
-              color="#FF6B9D"
-            />
+            <Icon name="wallet-outline" size={24} color="#FFF" />
+          </TouchableOpacity>
+        </View>
+
+        <View pointerEvents="box-none" style={styles.mapTopControls}>
+          <View style={styles.waterChip}>
+            <Icon name="map-outline" size={19} color="#FFF" />
+            <Text style={styles.waterChipText}>Водно</Text>
+          </View>
+          <TouchableOpacity style={styles.locationTarget} onPress={() => fetchLocationFromNominatim('Skopje')}>
+            <Icon name="locate" size={25} color="#FFF" />
           </TouchableOpacity>
         </View>
 
@@ -1046,6 +987,7 @@ const RadarScreen = () => {
                 radarMode ===
                   'love' &&
                   styles.modeButtonActive,
+                styles.modeDivider,
               ]}
               onPress={() =>
                 setRadarMode('love')
@@ -1053,7 +995,7 @@ const RadarScreen = () => {
             >
               <Icon
                 name="heart"
-                size={18}
+                size={27}
                 color="#FFF"
               />
 
@@ -1072,6 +1014,7 @@ const RadarScreen = () => {
                 radarMode ===
                   'friend' &&
                   styles.modeButtonActive,
+                styles.modeDivider,
               ]}
               onPress={() =>
                 setRadarMode(
@@ -1081,7 +1024,7 @@ const RadarScreen = () => {
             >
               <Icon
                 name="people"
-                size={18}
+                size={27}
                 color="#FFF"
               />
 
@@ -1100,6 +1043,7 @@ const RadarScreen = () => {
                 radarMode ===
                   'business' &&
                   styles.modeButtonActive,
+                styles.modeDivider,
               ]}
               onPress={() =>
                 setRadarMode(
@@ -1109,7 +1053,7 @@ const RadarScreen = () => {
             >
               <Icon
                 name="briefcase"
-                size={18}
+                size={27}
                 color="#FFF"
               />
 
@@ -1135,7 +1079,7 @@ const RadarScreen = () => {
             >
               <Icon
                 name="star"
-                size={18}
+                size={27}
                 color="#FFF"
               />
 
@@ -1148,6 +1092,9 @@ const RadarScreen = () => {
               </Text>
             </TouchableOpacity>
           </View>
+          {radarMode === 'love' && (
+            <View pointerEvents="none" style={styles.activeModeDot} />
+          )}
 
           <TouchableOpacity
             style={
@@ -1157,9 +1104,15 @@ const RadarScreen = () => {
               handleTravelersSelect
             }
           >
+            <LinearGradient
+              colors={['#FF4F96', '#D52FCB', '#7850FF']}
+              start={{ x: 0, y: 0.5 }}
+              end={{ x: 1, y: 0.5 }}
+              style={styles.travelersGradient}
+            />
             <Icon
               name="airplane"
-              size={18}
+              size={27}
               color="#FFF"
             />
 
@@ -1170,6 +1123,7 @@ const RadarScreen = () => {
             >
               Travelers
             </Text>
+            <Icon name="chevron-forward" size={24} color="#FFF" />
           </TouchableOpacity>
         </View>
 
@@ -1419,6 +1373,30 @@ const RadarScreen = () => {
             </View>
           )}
       </View>
+      <Modal
+        visible={showPremium}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setShowPremium(false)}
+      >
+        <View style={styles.premiumBackdrop}>
+          <View style={styles.premiumCard}>
+            <View style={styles.premiumIcon}>
+              <Icon name="wallet" size={30} color="#FFF" />
+            </View>
+            <Text style={styles.premiumTitle}>Amorvi Premium</Text>
+            <Text style={styles.premiumDescription}>
+              Premium membership details will be available here soon.
+            </Text>
+            <TouchableOpacity
+              style={styles.premiumCloseButton}
+              onPress={() => setShowPremium(false)}
+            >
+              <Text style={styles.premiumCloseText}>Got it</Text>
+            </TouchableOpacity>
+          </View>
+        </View>
+      </Modal>
     </View>
   );
 };
@@ -1436,19 +1414,34 @@ const styles = StyleSheet.create({
   headerContent: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
   },
 
   headerTitle: {
-    fontSize: 22,
-    fontWeight: '800',
+    fontSize: 28,
+    lineHeight: 32,
+    fontWeight: '900',
     color: '#FFF',
-    letterSpacing: 1,
+  },
+
+  headerSubtitle: {
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.92)',
+    fontWeight: '600',
+  },
+
+  headerHeartCircle: {
+    width: 46,
+    height: 46,
+    borderRadius: 23,
+    backgroundColor: 'rgba(255,107,157,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   radarContainer: {
-    width: 280,
-    height: 280,
+    width: Math.min(width * 0.84, 360),
+    height: Math.min(width * 0.84, 360),
     alignSelf: 'center',
     justifyContent: 'center',
     alignItems: 'center',
@@ -1465,28 +1458,28 @@ const styles = StyleSheet.create({
   },
 
   ring1: {
-    width: 80,
-    height: 80,
+    width: '36%',
+    height: '36%',
   },
 
   ring2: {
-    width: 140,
-    height: 140,
+    width: '62%',
+    height: '62%',
   },
 
   ring3: {
-    width: 200,
-    height: 200,
+    width: '88%',
+    height: '88%',
   },
 
   ring4: {
-    width: 260,
-    height: 260,
+    width: '112%',
+    height: '112%',
   },
 
   ring5: {
-    width: 320,
-    height: 320,
+    width: '136%',
+    height: '136%',
   },
 
   radarSweep: {
@@ -1552,9 +1545,9 @@ const styles = StyleSheet.create({
   },
 
   centerHeart: {
-    width: 80,
-    height: 80,
-    borderRadius: 35,
+    width: 132,
+    height: 132,
+    borderRadius: 66,
     justifyContent: 'center',
     alignItems: 'center',
     shadowColor: '#FF6B9D',
@@ -1562,7 +1555,10 @@ const styles = StyleSheet.create({
       width: 0,
       height: 4,
     },
-    shadowOpacity: 0.3,
+    backgroundColor: 'rgba(255, 51, 139, 0.52)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.48)',
+    shadowOpacity: 0.55,
     shadowRadius: 15,
     elevation: 8,
   },
@@ -1570,19 +1566,6 @@ const styles = StyleSheet.create({
   heartCheckmark: {
     justifyContent: 'center',
     alignItems: 'center',
-  },
-
-  checkmarkCircle: {
-    width: 28,
-    height: 28,
-    borderRadius: 14,
-    backgroundColor:
-      'rgba(255, 255, 255, 0.3)',
-    justifyContent: 'center',
-    alignItems: 'center',
-    position: 'absolute',
-    bottom: 4,
-    right: 4,
   },
 
   overlayContainer: {
@@ -1602,66 +1585,221 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
+    marginHorizontal: 18,
+    marginTop: 18,
+    paddingHorizontal: 18,
+    paddingVertical: 11,
+    minHeight: 88,
+    borderRadius: 48,
+    borderWidth: 1.4,
+    borderColor: 'rgba(255,255,255,0.48)',
+    backgroundColor: 'rgba(62,42,93,0.70)',
+    shadowColor: '#ff77c8',
+    shadowOpacity: 0.3,
+    shadowRadius: 18,
+    elevation: 10,
+  },
+
+  headerLogout: {
+    width: 58,
+    height: 58,
+    borderRadius: 29,
+    backgroundColor: 'rgba(255,255,255,0.17)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.2)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  premiumBackdrop: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    padding: 24,
+    backgroundColor: 'rgba(18,12,34,0.68)',
+  },
+
+  premiumCard: {
+    width: '100%',
+    maxWidth: 360,
+    alignItems: 'center',
+    padding: 28,
+    borderRadius: 30,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.3)',
+    backgroundColor: '#39284F',
+  },
+
+  premiumIcon: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: 'rgba(255,79,150,0.65)',
+    marginBottom: 16,
+  },
+
+  premiumTitle: {
+    color: '#FFF',
+    fontSize: 24,
+    fontWeight: '800',
+    marginBottom: 8,
+  },
+
+  premiumDescription: {
+    color: 'rgba(255,255,255,0.82)',
+    fontSize: 15,
+    lineHeight: 22,
+    textAlign: 'center',
+    marginBottom: 22,
+  },
+
+  premiumCloseButton: {
+    width: '100%',
+    alignItems: 'center',
+    paddingVertical: 13,
+    borderRadius: 24,
+    backgroundColor: '#F52E8A',
+  },
+
+  premiumCloseText: {
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+
+  mapTopControls: {
+    position: 'absolute',
+    top: 112,
+    left: 24,
+    right: 24,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+  },
+
+  waterChip: {
+    height: 46,
+    flexDirection: 'row',
+    alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 16,
-    backgroundColor:
-      'rgba(0, 0, 0, 0.4)',
+    borderRadius: 23,
+    backgroundColor: 'rgba(76,75,118,0.84)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    gap: 8,
+  },
+
+  waterChipText: {
+    color: '#FFF',
+    fontSize: 16,
+    fontWeight: '700',
+  },
+
+  locationTarget: {
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(76,75,118,0.88)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
   bottomControls: {
-    backgroundColor:
-      'rgba(0, 0, 0, 0.6)',
-    paddingBottom: 20,
-    paddingHorizontal: 10,
+    position: 'relative',
+    marginHorizontal: 18,
+    marginBottom: 48,
+    padding: 9,
+    borderRadius: 42,
+    borderWidth: 1.2,
+    borderColor: 'rgba(255,255,255,0.34)',
+    backgroundColor: 'rgba(43,35,73,0.83)',
+    shadowColor: '#ff68bb',
+    shadowOpacity: 0.36,
+    shadowRadius: 20,
+    elevation: 12,
   },
 
   radarModeBar: {
+    position: 'relative',
     flexDirection: 'row',
     justifyContent: 'space-around',
     alignItems: 'center',
-    gap: 10,
+    gap: 6,
   },
 
   travelersButton: {
-    marginTop: 14,
+    position: 'relative',
+    marginTop: 12,
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    paddingVertical: 12,
-    borderRadius: 14,
-    backgroundColor: '#2196F3',
-    borderWidth: 1,
-    borderColor:
-      'rgba(255,255,255,0.14)',
+    borderRadius: 34,
+    backgroundColor: '#D22FCE',
+    borderWidth: 1.2,
+    borderColor: 'rgba(255,255,255,0.55)',
     gap: 10,
+    overflow: 'hidden',
+  },
+
+  travelersGradient: {
+    ...StyleSheet.absoluteFillObject,
+    borderRadius: 34,
   },
 
   travelersText: {
     color: '#FFF',
-    fontSize: 13,
-    fontWeight: '700',
+    fontSize: 20,
+    fontWeight: '800',
   },
 
   modeButton: {
     flex: 1,
+    height: 58,
     flexDirection: 'column',
     alignItems: 'center',
-    paddingVertical: 12,
-    backgroundColor:
-      'rgba(255, 107, 157, 0.8)',
-    borderRadius: 12,
-    gap: 4,
+    justifyContent: 'center',
+    backgroundColor: 'transparent',
+    borderRadius: 30,
+    gap: 5,
+  },
+
+  modeDivider: {
+    borderRightWidth: 1,
+    borderRightColor: 'rgba(255,255,255,0.24)',
+  },
+
+  activeModeDot: {
+    position: 'absolute',
+    top: 69,
+    left: '13%',
+    width: 9,
+    height: 9,
+    borderRadius: 5,
+    backgroundColor: '#FF5BA6',
+    shadowColor: '#FF5BA6',
+    shadowOpacity: 0.9,
+    shadowRadius: 6,
+    elevation: 5,
   },
 
   modeButtonActive: {
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#F52E8A',
     borderWidth: 2,
-    borderColor: '#FFF',
+    borderColor: 'rgba(255,255,255,0.42)',
+    shadowColor: '#ff398e',
+    shadowOpacity: 0.55,
+    shadowRadius: 12,
+    elevation: 8,
   },
 
   modeText: {
     color: '#FFF',
-    fontSize: 12,
+    fontSize: 14,
     fontWeight: '600',
   },
 
@@ -1811,16 +1949,16 @@ const styles = StyleSheet.create({
 
   interestZone: {
     position: 'absolute',
-    width: 70,
-    height: 70,
-    borderRadius: 35,
-    borderWidth: 2,
+    width: 112,
+    height: 112,
+    borderRadius: 56,
+    borderWidth: 2.5,
     justifyContent: 'center',
     alignItems: 'center',
   },
 
   zoneName: {
-    fontSize: 10,
+    fontSize: 12,
     fontWeight: '600',
     color: '#FFF',
   },

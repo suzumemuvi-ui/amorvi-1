@@ -12,6 +12,7 @@ import {
   Modal,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
+import { useAuth } from '../context/AuthContextV2';
 
 interface AccountInfo {
   email: string;
@@ -21,11 +22,15 @@ interface AccountInfo {
 }
 
 const AccountScreen = ({ navigation }: { navigation?: any }) => {
+  const { user } = useAuth();
+
   const [accountInfo, setAccountInfo] = useState<AccountInfo>({
-    email: 'jessica@gmail.com',
-    phone: '+1 (555) 123-4567',
-    userId: 'amorvi_jessica_2024',
-    joinDate: 'January 15, 2024',
+    email: user?.email || '',
+    phone: 'Not provided',
+    userId: user?.id || '',
+    joinDate: user?.createdAt
+      ? new Date(user.createdAt).toLocaleDateString()
+      : 'Recently joined',
   });
 
   const [showPasswordModal, setShowPasswordModal] = useState(false);

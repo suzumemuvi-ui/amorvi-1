@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, TextInput, Dimensions, Alert, Modal, ActivityIndicator } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Image, ScrollView, TextInput, Dimensions, Alert, Modal, ActivityIndicator, StatusBar } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useTheme } from '../context/ThemeContext';
@@ -119,16 +119,98 @@ export function HomeDesignScreen({navigation}:any) {
     }
   };
 
-  return <View style={[s.page,{backgroundColor:p.bg}]}>
-    <ScrollView contentContainerStyle={s.homeScroll}>
-      <View style={s.homeTop}><View style={{flexDirection:'row',alignItems:'center',gap:8}}><Text style={{fontSize:31,color:pink}}>♥</Text><Text style={[s.homeLogo,{color:p.text}]}>Amorvi</Text></View><View style={{flexDirection:'row',gap:17}}><TouchableOpacity onPress={()=>setShowCreate(true)}><Icon name="add-circle-outline" size={31} color={pink}/></TouchableOpacity><TouchableOpacity onPress={()=>navigation.navigate('Notifications')}><Icon name="notifications-outline" size={28} color={p.text}/></TouchableOpacity></View></View>
-      <View style={s.sectionHead}><Text style={[s.sectionTitle,{color:p.text}]}>Stories</Text><Text style={[s.sub,{color:p.muted}]}>Expires after 24 hours</Text></View>
-      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={[s.homeStories,{gap:10}]}><TouchableOpacity onPress={createStory} style={s.story}><View style={s.addStory}><Text style={s.addStoryText}>＋</Text></View><Text style={[s.storyName,{color:p.text}]}>Your Story</Text></TouchableOpacity>{[...new Map(stories.map(item=>[item.user?.id,item])).values()].map((item:any)=><TouchableOpacity key={item.user.id} onPress={()=>setViewingStory(item)} style={s.story}><Avatar uri={item.user.images?.[0]||photos.emily} size={63}/><Text numberOfLines={1} style={[s.storyName,{color:p.text}]}>{item.user.name}</Text></TouchableOpacity>)}</ScrollView>
-      <View style={s.tabs}>{['For You','Nearby','Following'].map(x=><Pill key={x} label={x} active={feed===x} onPress={()=>setFeed(x)}/>)}</View>
-      {loading ? <ActivityIndicator color={pink} style={{marginTop:30}}/> : posts.length ? posts.map(post=><FeedCard key={post.id} p={p} post={post} onChanged={loadFeed}/>) : <View style={s.emptyBlock}><Icon name="images-outline" size={38} color={pink}/><Text style={[s.sectionTitle,{color:p.text}]}>No posts yet</Text><Text style={[s.sub,{color:p.muted}]}>Create a text post to start the conversation.</Text></View>}
+  return <View style={homeStyles.container}>
+    <LinearGradient
+      colors={['#fb287a','#711467','#101b50','#22134f','#7829be']}
+      locations={[0,0.22,0.52,0.78,1]}
+      start={{x:0,y:0.05}}
+      end={{x:1,y:0.95}}
+      style={StyleSheet.absoluteFillObject}
+    />
+    <View pointerEvents="none" style={homeStyles.ambientGlowLeft}/>
+    <View pointerEvents="none" style={homeStyles.ambientGlowRight}/>
+    <View pointerEvents="none" style={homeStyles.ambientHearts}>
+      <Text style={[homeStyles.floatHeart,{top:90,left:'47%',fontSize:28,opacity:0.18}]}>♥</Text>
+      <Text style={[homeStyles.floatHeart,{top:365,right:12,fontSize:55,opacity:0.30}]}>♥</Text>
+      <Text style={[homeStyles.floatHeart,{top:630,left:8,fontSize:56,opacity:0.22}]}>♥</Text>
+      <Text style={[homeStyles.floatHeart,{top:840,right:28,fontSize:54,opacity:0.18}]}>♥</Text>
+    </View>
+    <ScrollView contentContainerStyle={homeStyles.homeScroll} showsVerticalScrollIndicator={false}>
+      <View style={homeStyles.homeTop}>
+        <View style={homeStyles.brand}>
+          <Icon name="heart" size={50} color="#ff69a8" />
+          <Text style={homeStyles.homeLogo}>Amorvi</Text>
+        </View>
+        <View style={homeStyles.headerActions}>
+          <TouchableOpacity accessibilityLabel="Create a story" onPress={createStory} style={homeStyles.headerAction}>
+            <Icon name="add" size={31} color="#ff42b1" />
+          </TouchableOpacity>
+          <TouchableOpacity accessibilityLabel="Notifications" onPress={()=>navigation.navigate('Notifications')} style={homeStyles.headerAction}>
+            <Icon name="notifications" size={26} color="#fff" />
+          </TouchableOpacity>
+        </View>
+      </View>
+
+      <View style={homeStyles.storiesHeading}>
+        <View>
+          <Text style={homeStyles.storiesTitle}>Stories</Text>
+          <View style={homeStyles.headingUnderline}/>
+        </View>
+        <View style={homeStyles.expiryPill}>
+          <Icon name="time-outline" size={17} color="#fff" />
+          <Text style={homeStyles.expiryText}>Expires after 24 hours</Text>
+        </View>
+      </View>
+      <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={homeStyles.homeStories}>
+        <TouchableOpacity onPress={createStory} style={homeStyles.story}>
+          <LinearGradient colors={['#fff1fc','#ff8acb','#ff49a6']} style={homeStyles.addStoryRing}>
+            <View style={homeStyles.addStoryInner}><Icon name="add" size={44} color="#f40c83" /></View>
+          </LinearGradient>
+          <Text style={homeStyles.storyName}>Your Story</Text>
+        </TouchableOpacity>
+        {[...new Map(stories.map(item=>[item.user?.id,item])).values()].map((item:any)=>(
+          <TouchableOpacity key={item.user.id} onPress={()=>setViewingStory(item)} style={homeStyles.story}>
+            <LinearGradient colors={['#ff9ded','#f62a93','#8b43ff']} style={homeStyles.storyAvatarRing}>
+              <Avatar uri={item.user.images?.[0]||photos.emily} size={72}/>
+            </LinearGradient>
+            <Text numberOfLines={1} style={homeStyles.storyName}>{item.user.name}</Text>
+          </TouchableOpacity>
+        ))}
+      </ScrollView>
+
+      <View style={homeStyles.feedTabs}>
+        {[
+          ['people','For You'],
+          ['location','Nearby'],
+          ['star','Following'],
+        ].map(([icon,label])=>(
+          <TouchableOpacity key={label} onPress={()=>setFeed(label)} activeOpacity={0.86} style={homeStyles.feedTabWrap}>
+            {feed===label ? <LinearGradient colors={['#ff579b','#ee0d8b']} style={[homeStyles.feedTab,homeStyles.activeFeedTab]}><Icon name={icon} size={21} color="#fff"/><Text style={homeStyles.feedTabText}>{label}</Text></LinearGradient> : <View style={homeStyles.feedTab}><Icon name={icon} size={21} color="#fff"/><Text style={homeStyles.feedTabText}>{label}</Text></View>}
+          </TouchableOpacity>
+        ))}
+      </View>
+
+      {loading ? <ActivityIndicator color="#ff58b4" style={{marginTop:54}}/> : posts.length ? posts.map(post=><FeedCard key={post.id} p={{...p,text:'#fff',muted:'rgba(255,255,255,0.72)',line:'rgba(255,255,255,0.18)',surface:'rgba(38,30,82,0.74)',bg:'rgba(22,20,66,0.96)'}} post={post} onChanged={loadFeed}/>) : (
+        <View style={homeStyles.emptyState}>
+          <View style={homeStyles.artworkArea}>
+            <View style={homeStyles.orbit}/>
+            <View style={[homeStyles.photoCard,homeStyles.photoCardBack]}><Icon name="image-outline" size={48} color="#ff91ee"/></View>
+            <View style={[homeStyles.photoCard,homeStyles.photoCardFront]}><Icon name="image" size={47} color="#ffb1f5"/><View style={homeStyles.imageMountain}><Icon name="image" size={32} color="#ed56dd"/></View></View>
+            <Text style={homeStyles.artHeartOne}>♥</Text>
+            <Text style={homeStyles.artHeartTwo}>♥</Text>
+          </View>
+          <Text style={homeStyles.emptyTitle}>No posts yet</Text>
+          <Text style={homeStyles.emptyCopy}>Create a text post to start the conversation.</Text>
+          <TouchableOpacity onPress={()=>setShowCreate(true)} activeOpacity={0.88} style={homeStyles.createPostButton}>
+            <LinearGradient colors={['#ff4d96','#d01db7','#843bff']} start={{x:0,y:0.5}} end={{x:1,y:0.5}} style={homeStyles.createPostGradient} />
+            <Icon name="create-outline" size={25} color="#fff" />
+            <Text style={homeStyles.createPostText}>Create Post</Text>
+          </TouchableOpacity>
+        </View>
+      )}
     </ScrollView>
     <Modal visible={showCreate} transparent animationType="fade" onRequestClose={()=>setShowCreate(false)}>
-      <View style={s.modalBackdrop}><View style={[s.modalCard,{backgroundColor:p.surface}]}><Text style={[s.sectionTitle,{color:p.text}]}>Create a post</Text><TextInput value={caption} onChangeText={setCaption} multiline maxLength={500} placeholder="What would you like to share?" placeholderTextColor={p.muted} style={[s.postInput,{color:p.text,borderColor:p.line}]}/><View style={s.modalActions}><TouchableOpacity onPress={()=>setShowCreate(false)}><Text style={{color:p.muted}}>Cancel</Text></TouchableOpacity><TouchableOpacity disabled={creating || !caption.trim()} onPress={createPost} style={[s.connectButton,{paddingHorizontal:18,paddingVertical:10,opacity:creating || !caption.trim()?0.5:1}]}>{creating?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontWeight:'700'}}>Post</Text>}</TouchableOpacity></View></View></View>
+      <View style={s.modalBackdrop}><View style={[s.modalCard,homeStyles.createModal]}><Text style={homeStyles.modalTitle}>Create a post</Text><TextInput value={caption} onChangeText={setCaption} multiline maxLength={500} placeholder="What would you like to share?" placeholderTextColor="rgba(255,255,255,0.55)" style={homeStyles.modalInput}/><View style={s.modalActions}><TouchableOpacity onPress={()=>setShowCreate(false)}><Text style={{color:'rgba(255,255,255,0.75)'}}>Cancel</Text></TouchableOpacity><TouchableOpacity disabled={creating || !caption.trim()} onPress={createPost} style={[homeStyles.modalPostButton,{opacity:creating || !caption.trim()?0.5:1}]}>{creating?<ActivityIndicator color="#fff"/>:<Text style={{color:'#fff',fontWeight:'700'}}>Post</Text>}</TouchableOpacity></View></View></View>
     </Modal>
     <Modal visible={Boolean(viewingStory)} transparent animationType="fade" onRequestClose={()=>setViewingStory(null)}>
       <View style={[s.storyViewer,{backgroundColor:'#000'}]}><TouchableOpacity onPress={()=>setViewingStory(null)} style={s.storyClose}><Icon name="close" size={28} color="#fff"/></TouchableOpacity>{viewingStory?<><Image source={{uri:viewingStory.mediaUrl}} style={s.storyMedia}/><Text style={s.storyAuthor}>{viewingStory.user?.name}</Text></>:null}</View>
@@ -136,14 +218,147 @@ export function HomeDesignScreen({navigation}:any) {
   </View>;
 }
 
+const homeStyles = StyleSheet.create({
+  container: {flex:1, backgroundColor:'#11173f'},
+  homeScroll: {paddingHorizontal:20, paddingTop:42, paddingBottom:34},
+  ambientGlowLeft: {position:'absolute',top:-60,left:-135,width:300,height:580,borderRadius:160,backgroundColor:'rgba(255,32,128,0.18)'},
+  ambientGlowRight: {position:'absolute',top:280,right:-150,width:300,height:620,borderRadius:160,backgroundColor:'rgba(159,39,255,0.2)'},
+  ambientHearts: {...StyleSheet.absoluteFillObject},
+  floatHeart: {position:'absolute',color:'#ff4ab0',textShadowColor:'#ff39c5',textShadowRadius:16},
+  homeTop: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:27},
+  brand: {flexDirection:'row',alignItems:'center',gap:12},
+  homeLogo: {fontSize:30,fontWeight:'900',color:'#fff',letterSpacing:0.2},
+  headerActions: {flexDirection:'row',gap:10},
+  headerAction: {width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(127,91,255,0.2)',borderWidth:1,borderColor:'rgba(255,255,255,0.17)',shadowColor:'#a94aff',shadowOpacity:0.4,shadowRadius:12,elevation:7},
+  storiesHeading: {flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:14},
+  storiesTitle: {fontSize:23,fontWeight:'800',color:'#fff'},
+  headingUnderline: {width:19,height:3,borderRadius:2,backgroundColor:'#ff3699',marginTop:4},
+  expiryPill: {height:36,paddingHorizontal:12,borderRadius:19,flexDirection:'row',alignItems:'center',gap:6,backgroundColor:'rgba(102,104,201,0.2)',borderWidth:1,borderColor:'rgba(255,255,255,0.12)'},
+  expiryText: {fontSize:12,color:'rgba(255,255,255,0.9)',fontWeight:'500'},
+  homeStories: {flexDirection:'row',gap:14,paddingBottom:4},
+  story: {alignItems:'center',width:86},
+  addStoryRing: {width:86,height:86,borderRadius:43,alignItems:'center',justifyContent:'center',borderWidth:2,borderColor:'#ff9bea',shadowColor:'#ff3cb3',shadowOpacity:0.85,shadowRadius:13,elevation:9},
+  addStoryInner: {width:78,height:78,borderRadius:39,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,255,255,0.78)'},
+  storyAvatarRing: {width:82,height:82,borderRadius:41,alignItems:'center',justifyContent:'center',borderWidth:2,shadowColor:'#ff3cb3',shadowOpacity:0.7,shadowRadius:10,elevation:7},
+  storyName: {fontSize:12,color:'#fff',fontWeight:'600',marginTop:7},
+  feedTabs: {flexDirection:'row',gap:8,marginTop:29,marginBottom:4},
+  feedTabWrap: {flex:1},
+  feedTab: {height:48,borderRadius:26,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,backgroundColor:'rgba(74,72,156,0.2)',borderWidth:1,borderColor:'rgba(255,255,255,0.1)'},
+  activeFeedTab: {borderColor:'rgba(255,255,255,0.62)',shadowColor:'#ff419d',shadowOpacity:0.7,shadowRadius:13,elevation:8},
+  feedTabText: {color:'#fff',fontSize:13,fontWeight:'700'},
+  emptyState: {alignItems:'center',marginTop:42,paddingBottom:26},
+  artworkArea: {width:260,height:164,alignItems:'center',justifyContent:'center',marginBottom:13},
+  orbit: {position:'absolute',width:250,height:78,borderRadius:130,borderWidth:1.4,borderColor:'rgba(255,65,200,0.78)',transform:[{rotate:'-13deg'}],shadowColor:'#ee36e9',shadowOpacity:0.45,shadowRadius:12},
+  photoCard: {position:'absolute',width:112,height:112,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(133,54,234,0.45)',borderWidth:2,borderColor:'rgba(255,157,255,0.8)',shadowColor:'#fb45ef',shadowOpacity:0.7,shadowRadius:14,elevation:10},
+  photoCardBack: {left:49,top:15,transform:[{rotate:'9deg'}]},
+  photoCardFront: {left:93,top:37,transform:[{rotate:'9deg'}],backgroundColor:'rgba(195,66,235,0.48)'},
+  imageMountain: {position:'absolute',left:30,bottom:18,width:58,height:34,borderRadius:9,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(255,121,235,0.3)'},
+  artHeartOne: {position:'absolute',left:20,top:39,fontSize:25,color:'#ff38a9',textShadowColor:'#ff3abc',textShadowRadius:12},
+  artHeartTwo: {position:'absolute',right:28,bottom:19,fontSize:22,color:'#fa2fb2',textShadowColor:'#ff3abc',textShadowRadius:12},
+  emptyTitle: {fontSize:21,fontWeight:'800',color:'#ffe1ff',marginTop:5},
+  emptyCopy: {fontSize:14,color:'#d9a5e9',textAlign:'center',marginTop:8,marginHorizontal:14},
+  createPostButton: {width:'78%',maxWidth:300,height:56,borderRadius:30,marginTop:24,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:10,borderWidth:1,borderColor:'rgba(255,255,255,0.54)',overflow:'hidden',shadowColor:'#ff36be',shadowOpacity:0.7,shadowRadius:15,elevation:9},
+  createPostGradient: {...StyleSheet.absoluteFillObject},
+  createPostText: {color:'#fff',fontSize:17,fontWeight:'800'},
+  createModal: {backgroundColor:'rgba(39,24,78,0.98)',borderWidth:1,borderColor:'rgba(255,255,255,0.24)'},
+  modalTitle: {fontSize:20,fontWeight:'800',color:'#fff'},
+  modalInput: {minHeight:120,borderWidth:1,borderColor:'rgba(255,255,255,0.24)',borderRadius:12,padding:12,textAlignVertical:'top',color:'#fff',backgroundColor:'rgba(255,255,255,0.06)'},
+  modalPostButton: {paddingHorizontal:20,paddingVertical:10,borderRadius:22,backgroundColor:'#d52bbd'},
+});
+
 export function NotificationsDesignScreen({navigation}:any) {
-  const p=usePalette(); const {token}=useAuth(); const [items,setItems]=useState<any[]>([]); const [loading,setLoading]=useState(true);
-  const load=useCallback(async()=>{if(!token)return;try{const result=await apiRequest<{notifications?:any[]}>(token,'/notifications');setItems(result.notifications??[]);}catch(e:any){Alert.alert('Could not load notifications',e.message);}finally{setLoading(false);}},[token]);
+  const {token}=useAuth();
+  const [items,setItems]=useState<any[]>([]);
+  const [loading,setLoading]=useState(true);
+  const load=useCallback(async()=>{
+    if(!token)return;
+    try{const result=await apiRequest<{notifications?:any[]}>(token,'/notifications');setItems(result.notifications??[]);}
+    catch(e:any){Alert.alert('Could not load notifications',e.message);}
+    finally{setLoading(false);}
+  },[token]);
   useEffect(()=>{load();},[load]);
-  const readAll=async()=>{if(!token)return;try{await apiRequest(token,'/notifications/read-all',{method:'PATCH'});setItems(current=>current.map(item=>({...item,read:true})));}catch(e:any){Alert.alert('Could not update notifications',e.message);}};
-  const openItem=async(item:any)=>{if(!item.read&&token){try{await apiRequest(token,`/notifications/${item.id}/read`,{method:'PATCH'});setItems(current=>current.map(value=>value.id===item.id?{...value,read:true}:value));}catch(e){console.warn('Could not mark notification as read',e);}}if(item.type==='message')navigation.getParent()?.navigate('Chats');};
-  return <View style={[s.page,{backgroundColor:p.bg}]}><Header title="Notifications" back navigation={navigation} action={false}/><ScrollView contentContainerStyle={s.scroll}>{items.some(item=>!item.read)?<TouchableOpacity onPress={readAll} style={{alignSelf:'flex-end',paddingVertical:10}}><Text style={s.pinkText}>Mark all read</Text></TouchableOpacity>:null}{loading?<ActivityIndicator color={pink} style={{marginTop:30}}/>:items.map(item=><TouchableOpacity key={item.id} onPress={()=>openItem(item)} style={[s.notificationRow,{borderBottomColor:p.line,backgroundColor:item.read?'transparent':p.surface}]}><Icon name={item.type==='message'?'chatbubble':'heart'} size={23} color={pink}/><View style={{flex:1}}><Text style={[s.chatName,{color:p.text}]}>{item.title}</Text><Text style={[s.detail,{color:p.muted}]}>{item.body}</Text><Text style={[s.time,{color:p.muted,marginTop:4}]}>{new Date(item.createdAt).toLocaleString()}</Text></View>{!item.read?<View style={s.notificationDot}/>:null}</TouchableOpacity>)}{!loading&&!items.length?<Text style={[s.emptySearch,{color:p.muted}]}>You’re all caught up.</Text>:null}</ScrollView></View>;
+  const unreadCount=items.filter(item=>!item.read).length;
+  const readAll=async()=>{
+    if(!token)return;
+    try{await apiRequest(token,'/notifications/read-all',{method:'PATCH'});setItems(current=>current.map(item=>({...item,read:true})));}
+    catch(e:any){Alert.alert('Could not update notifications',e.message);}
+  };
+  const openItem=async(item:any)=>{
+    if(!item.read&&token){
+      try{await apiRequest(token,`/notifications/${item.id}/read`,{method:'PATCH'});setItems(current=>current.map(value=>value.id===item.id?{...value,read:true}:value));}
+      catch(e){console.warn('Could not mark notification as read',e);}
+    }
+    if(item.type==='message')navigation.getParent()?.navigate('Chats');
+  };
+
+  return <View style={notificationGlassStyles.container}>
+    <StatusBar barStyle="light-content"/>
+    <LinearGradient colors={['#fb287a','#711467','#101b50','#22134f','#7829be']} locations={[0,0.22,0.52,0.78,1]} start={{x:0,y:0.05}} end={{x:1,y:0.95}} style={StyleSheet.absoluteFillObject}/>
+    <View pointerEvents="none" style={notificationGlassStyles.glowLeft}/>
+    <View pointerEvents="none" style={notificationGlassStyles.glowRight}/>
+    <ScrollView contentContainerStyle={notificationGlassStyles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={notificationGlassStyles.header}>
+        <TouchableOpacity onPress={()=>navigation.goBack()} style={notificationGlassStyles.backButton} accessibilityLabel="Go back"><Icon name="chevron-back" size={25} color="#fff"/></TouchableOpacity>
+        <View style={notificationGlassStyles.headerCopy}><Text style={notificationGlassStyles.title}>Notifications</Text><Text style={notificationGlassStyles.subtitle}>{unreadCount?`${unreadCount} unread updates`:'You’re all caught up'}</Text></View>
+        <View style={notificationGlassStyles.headerIcon}><Icon name="notifications" size={22} color="#fff"/>{unreadCount>0&&<View style={notificationGlassStyles.headerDot}/>}</View>
+      </View>
+      <View style={notificationGlassStyles.sectionLine}><Text style={notificationGlassStyles.sectionTitle}>Recent activity</Text>{unreadCount>0&&<TouchableOpacity onPress={readAll} style={notificationGlassStyles.readAll}><Text style={notificationGlassStyles.readAllText}>Mark all read</Text></TouchableOpacity>}</View>
+      {loading?<ActivityIndicator color="#ff58b4" size="large" style={{marginTop:80}}/>:items.length?(
+        <View style={notificationGlassStyles.list}>
+          {items.map(item=>{
+            const isMessage=item.type==='message';
+            const iconName=isMessage?'chatbubble':'heart';
+            const time=item.createdAt?new Date(item.createdAt).toLocaleString([], {month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}):'';
+            return <TouchableOpacity key={item.id} onPress={()=>openItem(item)} activeOpacity={0.84} style={[notificationGlassStyles.row,!item.read&&notificationGlassStyles.unreadRow]}>
+              <View style={[notificationGlassStyles.itemIcon,isMessage?notificationGlassStyles.messageIcon:notificationGlassStyles.likeIcon]}><Icon name={iconName} size={22} color="#fff"/></View>
+              <View style={notificationGlassStyles.copy}><Text style={notificationGlassStyles.itemTitle}>{item.title}</Text><Text style={notificationGlassStyles.body}>{item.body}</Text><Text style={notificationGlassStyles.time}>{time}</Text></View>
+              {!item.read&&<View style={notificationGlassStyles.unreadDot}/>}
+            </TouchableOpacity>;
+          })}
+        </View>
+      ):(
+        <View style={notificationGlassStyles.emptyState}>
+          <View style={notificationGlassStyles.emptyIcon}><Icon name="checkmark-done" size={34} color="#ff73c6"/></View>
+          <Text style={notificationGlassStyles.emptyTitle}>You’re all caught up</Text>
+          <Text style={notificationGlassStyles.emptyCopy}>New likes, matches, and messages will appear here.</Text>
+        </View>
+      )}
+    </ScrollView>
+  </View>;
 }
+
+const notificationGlassStyles = StyleSheet.create({
+  container:{flex:1,backgroundColor:'#111742'},
+  glowLeft:{position:'absolute',top:10,left:-155,width:290,height:640,borderRadius:160,backgroundColor:'rgba(255,31,133,0.17)'},
+  glowRight:{position:'absolute',right:-150,top:280,width:300,height:650,borderRadius:160,backgroundColor:'rgba(137,45,255,0.2)'},
+  scroll:{paddingHorizontal:20,paddingTop:44,paddingBottom:35},
+  header:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:22},
+  backButton:{width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(120,85,215,0.25)',borderWidth:1,borderColor:'rgba(255,255,255,0.2)'},
+  headerCopy:{flex:1},
+  title:{fontSize:23,fontWeight:'900',color:'#fff'},
+  subtitle:{fontSize:12,color:'rgba(255,255,255,0.68)',marginTop:2},
+  headerIcon:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(229,43,154,0.27)',borderWidth:1,borderColor:'rgba(255,255,255,0.25)'},
+  headerDot:{position:'absolute',right:8,top:7,width:8,height:8,borderRadius:4,backgroundColor:'#ff178f',borderWidth:1,borderColor:'#fff'},
+  sectionLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:11},
+  sectionTitle:{fontSize:17,fontWeight:'800',color:'#fff'},
+  readAll:{paddingHorizontal:11,paddingVertical:7,borderRadius:17,backgroundColor:'rgba(222,39,158,0.2)',borderWidth:1,borderColor:'rgba(255,115,211,0.45)'},
+  readAllText:{fontSize:12,fontWeight:'800',color:'#ff9cdd'},
+  list:{gap:9},
+  row:{minHeight:84,paddingHorizontal:12,paddingVertical:11,flexDirection:'row',alignItems:'center',gap:12,borderRadius:20,backgroundColor:'rgba(47,35,99,0.45)',borderWidth:1,borderColor:'rgba(255,255,255,0.13)'},
+  unreadRow:{backgroundColor:'rgba(70,37,115,0.57)',borderColor:'rgba(255,103,203,0.32)'},
+  itemIcon:{width:44,height:44,borderRadius:22,alignItems:'center',justifyContent:'center',borderWidth:1,borderColor:'rgba(255,255,255,0.24)'},
+  messageIcon:{backgroundColor:'rgba(126,71,218,0.58)'},
+  likeIcon:{backgroundColor:'rgba(225,35,138,0.58)'},
+  copy:{flex:1,minWidth:0},
+  itemTitle:{fontSize:14,fontWeight:'800',color:'#fff'},
+  body:{fontSize:12,lineHeight:17,color:'rgba(255,255,255,0.75)',marginTop:3},
+  time:{fontSize:10,color:'rgba(255,255,255,0.52)',marginTop:4},
+  unreadDot:{width:8,height:8,borderRadius:4,backgroundColor:'#ff43ad',shadowColor:'#ff43ad',shadowOpacity:0.8,shadowRadius:6},
+  emptyState:{minHeight:300,alignItems:'center',justifyContent:'center',paddingHorizontal:25,borderRadius:25,backgroundColor:'rgba(48,35,101,0.48)',borderWidth:1,borderColor:'rgba(255,255,255,0.18)',marginTop:7},
+  emptyIcon:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(202,46,164,0.18)',borderWidth:1,borderColor:'rgba(255,116,211,0.45)',marginBottom:15},
+  emptyTitle:{fontSize:19,fontWeight:'900',color:'#fff',textAlign:'center'},
+  emptyCopy:{fontSize:13,lineHeight:20,color:'rgba(255,255,255,0.72)',textAlign:'center',marginTop:8},
+});
 
 function FeedCard({p, post, onChanged}:any) {
   const { token, user } = useAuth();
@@ -154,22 +369,23 @@ function FeedCard({p, post, onChanged}:any) {
   const [comments,setComments]=useState<any[]>([]);
   const [comment,setComment]=useState('');
   const [busy,setBusy]=useState(false);
+  const [commentCount,setCommentCount]=useState(Number(post.comments)||0);
   const author=post.user ?? {};
   const avatar=author.images?.[0] ?? photos.emily;
   const toggleLike=async()=>{if(!token)return;setBusy(true);try{const result=await apiRequest<{liked:boolean;likes:number}>(token,`/posts/${post.id}/like`,{method:'POST'});setLiked(result.liked);setLikes(result.likes);}catch(error:any){Alert.alert('Could not update like',error.message);}finally{setBusy(false);}};
   const toggleInterested=async()=>{if(!token || !author.id)return;setBusy(true);try{if(interested)await apiRequest(token,`/interested/${author.id}`,{method:'DELETE'});else await apiRequest(token,`/interested/${author.id}`,{method:'POST'});setInterested(!interested);onChanged?.();}catch(error:any){Alert.alert('Could not update',error.message);}finally{setBusy(false);}};
-  const openComments=async()=>{if(!token)return;try{const result=await apiRequest<{comments?:any[]}>(token,`/posts/${post.id}/comments`);setComments(result.comments??[]);setShowComments(true);}catch(error:any){Alert.alert('Could not load comments',error.message);}};
-  const sendComment=async()=>{if(!token||!comment.trim())return;try{await apiRequest(token,`/posts/${post.id}/comments`,{method:'POST',body:JSON.stringify({content:comment.trim()})});setComment('');await openComments();}catch(error:any){Alert.alert('Could not send comment',error.message);}};
+  const openComments=async()=>{if(!token)return;try{const result=await apiRequest<{comments?:any[]}>(token,`/posts/${post.id}/comments`);const next=result.comments??[];setComments(next);setCommentCount(next.length);setShowComments(true);}catch(error:any){Alert.alert('Could not load comments',error.message);}};
+  const sendComment=async()=>{const text=comment.trim();if(!token||!text)return;try{const result=await apiRequest<{comment?:any}>(token,`/posts/${post.id}/comments`,{method:'POST',body:JSON.stringify({content:text})});const sent=result.comment?{...result.comment,user:{id:user?.id,name:user?.name??'You'}}:{id:`local-${Date.now()}`,content:text,user:{id:user?.id,name:user?.name??'You'}};setComment('');setComments(current=>[...current,sent]);setCommentCount(current=>current+1);setShowComments(true);onChanged?.();}catch(error:any){Alert.alert('Could not send comment',error.message);}};
+  useEffect(()=>setCommentCount(Number(post.comments)||0),[post.comments]);
   return <View style={[s.feedCard,{borderBottomColor:p.line}]}>
     <View style={s.feedHead}><Avatar uri={avatar} size={49}/><View style={{flex:1}}><Text style={[s.chatName,{color:p.text}]}>{author.name ?? 'Member'}{author.age ? `, ${author.age}` : ''}</Text><Text style={[s.detail,{color:p.muted}]}>{author.city ?? 'Amorvi member'}</Text><Text style={[s.detail,{color:p.muted}]}>{post.createdAt ? new Date(post.createdAt).toLocaleString() : ''}</Text></View></View>
     {post.images?.[0] ? <Image source={{uri:post.images[0]}} style={s.feedImage}/> : null}
     {post.caption ? <Text style={[s.feedCaption,{color:p.text}]}>{post.caption}</Text> : null}
-    <View style={s.feedActions}><TouchableOpacity disabled={busy} onPress={toggleLike} style={{flexDirection:'row',gap:7}}><Icon name={liked?'heart':'heart-outline'} size={25} color={pink}/><Text style={[s.feedCount,{color:p.text}]}>{likes}</Text></TouchableOpacity><TouchableOpacity onPress={openComments} style={{flexDirection:'row',gap:7}}><Icon name="chatbubble-outline" size={23} color={p.text}/><Text style={[s.feedCount,{color:p.text}]}>{post.comments??0}</Text></TouchableOpacity>{author.id!==user?.id?<TouchableOpacity disabled={busy} onPress={toggleInterested} style={[s.interested,interested&&{backgroundColor:'#ffe5ef'}]}><Icon name={interested?'heart':'heart-outline'} size={18} color={pink}/><Text style={s.pinkText}>{interested?'Interested':'Interested'}</Text></TouchableOpacity>:null}</View>
-    <Modal visible={showComments} transparent animationType="slide" onRequestClose={()=>setShowComments(false)}><View style={s.modalBackdrop}><View style={[s.modalCard,{backgroundColor:p.surface}]}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={[s.sectionTitle,{color:p.text}]}>Comments</Text><TouchableOpacity onPress={()=>setShowComments(false)}><Icon name="close" size={23} color={p.text}/></TouchableOpacity></View><ScrollView style={{maxHeight:280,marginVertical:8}}>{comments.map(item=><Text key={item.id} style={{color:p.text,marginVertical:5}}><Text style={{fontWeight:'700'}}>{item.user?.name ?? 'Member'}: </Text>{item.content}</Text>)}{!comments.length?<Text style={{color:p.muted,marginVertical:10}}>No comments yet.</Text>:null}</ScrollView><View style={s.commentComposer}><TextInput value={comment} onChangeText={setComment} placeholder="Write a comment..." placeholderTextColor={p.muted} style={[s.composerInput,{color:p.text,backgroundColor:p.bg}]}/><TouchableOpacity onPress={sendComment} style={s.sendButton}><Icon name="send" color="#fff" size={18}/></TouchableOpacity></View></View></View></Modal>
+    <View style={s.feedActions}><TouchableOpacity disabled={busy} onPress={toggleLike} style={{flexDirection:'row',gap:7}}><Icon name={liked?'heart':'heart-outline'} size={25} color={pink}/><Text style={[s.feedCount,{color:p.text}]}>{likes}</Text></TouchableOpacity><TouchableOpacity onPress={openComments} style={{flexDirection:'row',gap:7}}><Icon name="chatbubble-outline" size={23} color={p.text}/><Text style={[s.feedCount,{color:p.text}]}>{commentCount}</Text></TouchableOpacity>{author.id!==user?.id?<TouchableOpacity disabled={busy} onPress={toggleInterested} style={[s.interested,interested&&{backgroundColor:'#ffe5ef'}]}><Icon name={interested?'heart':'heart-outline'} size={18} color={pink}/><Text style={s.pinkText}>{interested?'Interested':'Interested'}</Text></TouchableOpacity>:null}</View>
+    <Modal visible={showComments} transparent animationType="slide" onRequestClose={()=>setShowComments(false)}><View style={s.modalBackdrop}><View style={[s.modalCard,{backgroundColor:p.surface}]}><View style={{flexDirection:'row',justifyContent:'space-between',alignItems:'center'}}><Text style={[s.sectionTitle,{color:p.text}]}>Comments</Text><TouchableOpacity onPress={()=>setShowComments(false)}><Icon name="close" size={23} color={p.text}/></TouchableOpacity></View><ScrollView style={{maxHeight:280,marginVertical:8}}>{comments.map(item=><View key={item.id} style={{backgroundColor:p.bg,borderRadius:12,paddingHorizontal:12,paddingVertical:9,marginBottom:7}}><Text style={{color:p.text,fontWeight:'800',marginBottom:3}}>{item.user?.name ?? 'Member'}</Text><Text style={{color:p.text}}>{item.content}</Text></View>)}{!comments.length?<Text style={{color:p.muted,marginVertical:10}}>No comments yet.</Text>:null}</ScrollView><View style={s.commentComposer}><TextInput value={comment} onChangeText={setComment} placeholder="Write a comment..." placeholderTextColor={p.muted} style={[s.composerInput,{color:p.text,backgroundColor:p.bg}]}/><TouchableOpacity onPress={sendComment} style={s.sendButton}><Icon name="send" color="#fff" size={18}/></TouchableOpacity></View></View></View></Modal>
   </View>;
 }
 export function ChatsScreen({navigation}:any) { 
-  const p=usePalette();
   const { token } = useAuth();
   const [tab,setTab]=useState('All');
   const [query,setQuery]=useState('');
@@ -215,27 +431,104 @@ export function ChatsScreen({navigation}:any) {
     return matchesQuery && (tab === 'All' || (tab === 'Unread' ? (item.unread ?? 0) > 0 : true));
   });
 
-  let listContent: React.ReactNode = null;
+  const unreadTotal=conversations.reduce((total,item)=>total+(Number(item.unread)||0),0);
 
-  if (backendDown) {
-    listContent = (
-      <View style={s.emptyBlock}>
-        <Icon name="cloud-offline-outline" size={40} color={pink} />
-        <Text style={[s.sectionTitle,{color:p.text}]}>Chats are offline</Text>
-        <Text style={[s.sub,{color:p.muted,textAlign:'center'}]}>The backend is currently unavailable. Check that the server is running, then refresh.</Text>
+  return <View style={chatGlassStyles.container}>
+    <StatusBar barStyle="light-content"/>
+    <LinearGradient colors={['#fb287a','#711467','#101b50','#22134f','#7829be']} locations={[0,0.22,0.52,0.78,1]} start={{x:0,y:0.05}} end={{x:1,y:0.95}} style={StyleSheet.absoluteFillObject}/>
+    <View pointerEvents="none" style={chatGlassStyles.glowLeft}/>
+    <View pointerEvents="none" style={chatGlassStyles.glowRight}/>
+    <ScrollView contentContainerStyle={chatGlassStyles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={chatGlassStyles.header}>
+        <View style={chatGlassStyles.brandIcon}><Icon name="chatbubbles" size={25} color="#fff"/></View>
+        <View style={chatGlassStyles.headerCopy}><Text style={chatGlassStyles.title}>Chats</Text><Text style={chatGlassStyles.subtitle}>Your conversations</Text></View>
+        {unreadTotal>0&&<View style={chatGlassStyles.totalBadge}><Text style={chatGlassStyles.totalBadgeText}>{unreadTotal}</Text></View>}
       </View>
-    );
-  } else if (visible.length === 0) {
-    listContent = <Text style={[s.emptySearch,{color:p.muted}]}>No conversations found</Text>;
-  } else {
-    listContent = (
-      <View>
-        {visible.map((item: any)=><TouchableOpacity key={item.user.id} onPress={()=>navigation.navigate('Conversation',{ user: item.user, chatId: item.user.id })} style={[s.chatRow,{borderBottomColor:p.line}]}><Avatar uri={item.user.images?.[0] ?? 'https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=700&q=85'} online={true}/><View style={s.chatCopy}><Text style={[s.chatName,{color:p.text}]}>{item.user.name}</Text><Text numberOfLines={1} style={[s.chatMessage,{color:(item.unread ?? 0) > 0 ? pink : p.muted}]}>{item.latestMessage || 'Start a conversation'}</Text></View><View><Text style={[s.time,{color:p.muted}]}>{item.latestAt ? new Date(item.latestAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : 'Now'}</Text>{(item.unread ?? 0) > 0 && <Text style={s.unread}>{item.unread}</Text>}</View></TouchableOpacity>)}
+      <View style={chatGlassStyles.searchBox}>
+        <Icon name="search" size={19} color="rgba(255,255,255,0.7)"/>
+        <TextInput value={query} onChangeText={setQuery} placeholder="Search messages" placeholderTextColor="rgba(255,255,255,0.55)" style={chatGlassStyles.searchInput}/>
+        {query.length>0&&<TouchableOpacity onPress={()=>setQuery('')}><Icon name="close-circle" size={18} color="rgba(255,255,255,0.68)"/></TouchableOpacity>}
       </View>
-    );
-  }
+      <View style={chatGlassStyles.sectionHeading}><Text style={chatGlassStyles.sectionTitle}>Recent conversations</Text><View style={chatGlassStyles.livePill}><View style={chatGlassStyles.liveDot}/><Text style={chatGlassStyles.liveText}>Live</Text></View></View>
+      <View style={chatGlassStyles.tabs}>
+        {['All','Unread'].map(item=><TouchableOpacity key={item} onPress={()=>setTab(item)} style={chatGlassStyles.tabWrap}>
+          {tab===item?<LinearGradient colors={['#ff579b','#ee0d8b']} style={[chatGlassStyles.tab,chatGlassStyles.tabActive]}><Text style={chatGlassStyles.tabText}>{item}</Text>{item==='Unread'&&unreadTotal>0?<Text style={chatGlassStyles.tabCount}>{unreadTotal}</Text>:null}</LinearGradient>:<View style={chatGlassStyles.tab}><Text style={chatGlassStyles.tabText}>{item}</Text>{item==='Unread'&&unreadTotal>0?<Text style={chatGlassStyles.tabCount}>{unreadTotal}</Text>:null}</View>}
+        </TouchableOpacity>)}
+      </View>
+      {backendDown ? (
+        <View style={chatGlassStyles.emptyState}>
+          <View style={chatGlassStyles.emptyIcon}><Icon name="cloud-offline-outline" size={34} color="#ff73c6"/></View>
+          <Text style={chatGlassStyles.emptyTitle}>Chats are offline</Text>
+          <Text style={chatGlassStyles.emptyCopy}>The chat service is unavailable right now. Try refreshing in a moment.</Text>
+          <TouchableOpacity onPress={loadConversations} style={chatGlassStyles.retryButton}><Icon name="refresh" size={18} color="#fff"/><Text style={chatGlassStyles.retryText}>Refresh chats</Text></TouchableOpacity>
+        </View>
+      ) : visible.length===0 ? (
+        <View style={chatGlassStyles.emptyState}>
+          <View style={chatGlassStyles.emptyIcon}><Icon name="chatbubble-ellipses-outline" size={34} color="#ff73c6"/></View>
+          <Text style={chatGlassStyles.emptyTitle}>{tab==='Unread'?'No unread messages':'No conversations found'}</Text>
+          <Text style={chatGlassStyles.emptyCopy}>{query?'Try another name or message.':'When you connect with someone, your conversation will show up here.'}</Text>
+        </View>
+      ) : (
+        <View style={chatGlassStyles.conversationList}>
+          {visible.map((item:any)=>{
+            const unread=Number(item.unread)||0;
+            const time=item.latestAt?new Date(item.latestAt).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}):'Now';
+            return <TouchableOpacity key={item.user.id} activeOpacity={0.82} onPress={()=>navigation.navigate('Conversation',{user:item.user,chatId:item.user.id})} style={chatGlassStyles.conversationRow}>
+              <Avatar uri={item.user.images?.[0]??photos.emily} size={54}/>
+              <View style={chatGlassStyles.conversationCopy}>
+                <View style={chatGlassStyles.nameLine}><Text numberOfLines={1} style={chatGlassStyles.name}>{item.user.name}</Text><Text style={chatGlassStyles.time}>{time}</Text></View>
+                <View style={chatGlassStyles.previewLine}><Text numberOfLines={1} style={[chatGlassStyles.preview,{color:unread>0?'#fff':'rgba(255,255,255,0.66)',fontWeight:unread>0?'700':'500'}]}>{item.latestMessage||'Start a conversation'}</Text>{unread>0&&<View style={chatGlassStyles.unreadBadge}><Text style={chatGlassStyles.unreadText}>{unread}</Text></View>}</View>
+              </View>
+            </TouchableOpacity>;
+          })}
+        </View>
+      )}
+    </ScrollView>
+  </View>;
+}
 
-  return <View style={[s.page,{backgroundColor:p.bg}]}><Header title="Chats"/><ScrollView contentContainerStyle={s.scroll}><Search placeholder="Search messages" value={query} onChangeText={setQuery}/><View style={s.sectionHead}><Text style={[s.sectionTitle,{color:p.text}]}>Recent conversations</Text><Text style={s.pinkText}>Live</Text></View><View style={s.tabs}>{['All','Unread'].map(x=><Pill key={x} label={x} active={tab===x} onPress={()=>setTab(x)}/>)}</View>{listContent}</ScrollView></View> }
+const chatGlassStyles = StyleSheet.create({
+  container:{flex:1,backgroundColor:'#111742'},
+  glowLeft:{position:'absolute',top:10,left:-155,width:290,height:640,borderRadius:160,backgroundColor:'rgba(255,31,133,0.17)'},
+  glowRight:{position:'absolute',right:-150,top:280,width:300,height:650,borderRadius:160,backgroundColor:'rgba(137,45,255,0.2)'},
+  scroll:{paddingHorizontal:20,paddingTop:44,paddingBottom:35},
+  header:{flexDirection:'row',alignItems:'center',gap:12,marginBottom:20},
+  brandIcon:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(229,43,154,0.3)',borderWidth:1,borderColor:'rgba(255,255,255,0.28)',shadowColor:'#ff3db5',shadowOpacity:0.5,shadowRadius:11,elevation:7},
+  headerCopy:{flex:1},
+  title:{fontSize:27,fontWeight:'900',color:'#fff'},
+  subtitle:{fontSize:12,color:'rgba(255,255,255,0.68)',marginTop:1},
+  totalBadge:{minWidth:27,height:27,paddingHorizontal:7,borderRadius:14,alignItems:'center',justifyContent:'center',backgroundColor:'#ff087e'},
+  totalBadgeText:{fontSize:13,fontWeight:'900',color:'#fff'},
+  searchBox:{height:47,borderRadius:25,flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:15,backgroundColor:'rgba(49,38,107,0.54)',borderWidth:1,borderColor:'rgba(255,255,255,0.17)'},
+  searchInput:{flex:1,color:'#fff',fontSize:14,paddingVertical:0},
+  sectionHeading:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginTop:22,marginBottom:8},
+  sectionTitle:{fontSize:17,fontWeight:'800',color:'#fff'},
+  livePill:{height:24,paddingHorizontal:9,borderRadius:13,flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(72,198,143,0.15)',borderWidth:1,borderColor:'rgba(116,255,191,0.22)'},
+  liveDot:{width:6,height:6,borderRadius:3,backgroundColor:'#62f0aa'},
+  liveText:{fontSize:11,fontWeight:'700',color:'#aaffd1'},
+  tabs:{flexDirection:'row',gap:8,marginBottom:12},
+  tabWrap:{flex:1},
+  tab:{height:40,borderRadius:22,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,backgroundColor:'rgba(73,65,146,0.23)',borderWidth:1,borderColor:'rgba(255,255,255,0.14)'},
+  tabActive:{borderColor:'rgba(255,255,255,0.58)',shadowColor:'#ff419d',shadowOpacity:0.45,shadowRadius:9,elevation:6},
+  tabText:{fontSize:13,fontWeight:'800',color:'#fff'},
+  tabCount:{fontSize:10,fontWeight:'900',color:'#fff',paddingHorizontal:6,paddingVertical:2,borderRadius:9,overflow:'hidden',backgroundColor:'rgba(44,19,77,0.48)'},
+  conversationList:{gap:9},
+  conversationRow:{minHeight:78,paddingHorizontal:12,paddingVertical:10,flexDirection:'row',alignItems:'center',gap:12,borderRadius:20,backgroundColor:'rgba(47,35,99,0.5)',borderWidth:1,borderColor:'rgba(255,255,255,0.14)'},
+  conversationCopy:{flex:1,minWidth:0},
+  nameLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',gap:8},
+  name:{flex:1,fontSize:15,fontWeight:'800',color:'#fff'},
+  time:{fontSize:11,color:'rgba(255,255,255,0.55)'},
+  previewLine:{flexDirection:'row',alignItems:'center',gap:8,marginTop:5},
+  preview:{flex:1,fontSize:13},
+  unreadBadge:{minWidth:21,height:21,paddingHorizontal:5,borderRadius:11,alignItems:'center',justifyContent:'center',backgroundColor:'#ff087e'},
+  unreadText:{fontSize:11,fontWeight:'900',color:'#fff'},
+  emptyState:{minHeight:300,alignItems:'center',justifyContent:'center',paddingHorizontal:25,borderRadius:25,backgroundColor:'rgba(48,35,101,0.48)',borderWidth:1,borderColor:'rgba(255,255,255,0.18)',marginTop:7},
+  emptyIcon:{width:72,height:72,borderRadius:36,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(202,46,164,0.18)',borderWidth:1,borderColor:'rgba(255,116,211,0.45)',marginBottom:15},
+  emptyTitle:{fontSize:19,fontWeight:'900',color:'#fff',textAlign:'center'},
+  emptyCopy:{fontSize:13,lineHeight:20,color:'rgba(255,255,255,0.72)',textAlign:'center',marginTop:8},
+  retryButton:{height:43,paddingHorizontal:16,borderRadius:23,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:7,backgroundColor:'#d326a9',marginTop:17},
+  retryText:{fontSize:13,fontWeight:'800',color:'#fff'},
+});
 
 export function ConversationScreen({navigation,route}:any) {
   const p = usePalette();
@@ -332,13 +625,127 @@ export function ConversationScreen({navigation,route}:any) {
 }
 
 export function ProfileScreen({navigation}:any) {
-  const p=usePalette(); const {user,token}=useAuth();
+  const {user,token}=useAuth();
   const [counts,setCounts]=useState({matches:0,likes:0,connections:0});
   useEffect(()=>{if(!token)return;Promise.all([
     apiRequest<{matches?:any[]}>(token,'/matches'),apiRequest<{profiles?:any[]}>(token,'/likes/received'),apiRequest<{connections?:any[]}>(token,'/connections'),
   ]).then(([m,l,c])=>setCounts({matches:m.matches?.length??0,likes:l.profiles?.length??0,connections:c.connections?.length??0})).catch(e=>console.warn('Could not load profile counts',e));},[token]);
-  return <View style={[s.page,{backgroundColor:p.bg}]}><ScrollView contentContainerStyle={s.profileScroll}><View style={s.profileTop}><Text style={[s.headerTitle,{color:p.text}]}>My profile</Text><TouchableOpacity onPress={()=>Alert.alert('Settings','Settings are not connected yet.')}><Icon name="settings-outline" size={25} color={p.text}/></TouchableOpacity></View><Image source={{uri:user?.images?.[0]||photos.mohamed}} style={s.profileAvatar}/><Text style={[s.profileName,{color:p.text}]}>{user?.name||'Your profile'}{user?.age?`, ${user.age}`:''}</Text><Text style={[s.sub,{color:p.muted}]}>{user?.city||'Add your city'}</Text><TouchableOpacity style={s.editButton} onPress={()=>navigation.navigate('EditProfile')}><Icon name="create-outline" color={pink} size={17}/><Text style={s.pinkText}>Edit profile</Text></TouchableOpacity><View style={[s.stats,{backgroundColor:p.surface}]}><TouchableOpacity><Text style={[s.statNumber,{color:p.text}]}>{counts.matches}</Text><Text style={[s.statLabel,{color:p.muted}]}>Matches</Text></TouchableOpacity><TouchableOpacity onPress={()=>navigation.navigate('Likes')}><Text style={[s.statNumber,{color:p.text}]}>{counts.likes}</Text><Text style={[s.statLabel,{color:p.muted}]}>Likes You</Text></TouchableOpacity><TouchableOpacity onPress={()=>navigation.navigate('Connections')}><Text style={[s.statNumber,{color:p.text}]}>{counts.connections}</Text><Text style={[s.statLabel,{color:p.muted}]}>Connections</Text></TouchableOpacity></View><ProfileDetails user={user}/><View style={s.sectionHead}><Text style={[s.sectionTitle,{color:p.text}]}>My photos</Text><TouchableOpacity onPress={()=>navigation.navigate('EditProfile')}><Text style={s.pinkText}>Manage ›</Text></TouchableOpacity></View><View style={s.photoGrid}>{(user?.images?.length?user.images:[photos.mohamed]).slice(0,3).map((uri:string)=><Image key={uri} source={{uri}} style={s.gridImage}/>)}</View></ScrollView></View>;
+  const openEdit=()=>navigation.navigate('EditProfile');
+  const photosToShow=(user?.images?.length?user.images:[user?.images?.[0]||photos.mohamed]).slice(0,2);
+  return <View style={profileGlassStyles.container}>
+    <StatusBar barStyle="light-content" />
+    <LinearGradient colors={['#fb287a','#731365','#111a50','#271454','#7829be']} locations={[0,0.22,0.52,0.8,1]} start={{x:0,y:0.05}} end={{x:1,y:0.95}} style={StyleSheet.absoluteFillObject}/>
+    <View pointerEvents="none" style={profileGlassStyles.glowLeft}/>
+    <View pointerEvents="none" style={profileGlassStyles.glowRight}/>
+    <ScrollView contentContainerStyle={profileGlassStyles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={profileGlassStyles.topLine}>
+        <View><Text style={profileGlassStyles.pageTitle}>My profile</Text><View style={profileGlassStyles.titleUnderline}/></View>
+        <TouchableOpacity onPress={()=>navigation.navigate('Settings')} style={profileGlassStyles.settingsButton} accessibilityLabel="Settings">
+          <Icon name="settings" size={25} color="#fff" />
+        </TouchableOpacity>
+      </View>
+
+      <View style={profileGlassStyles.hero}>
+        <TouchableOpacity onPress={openEdit} style={profileGlassStyles.avatarWrap} accessibilityLabel="Edit profile photo">
+          <LinearGradient colors={['#ffb3e4','#ff3ca8','#9e43ff']} style={profileGlassStyles.avatarRing}>
+            <Image source={{uri:user?.images?.[0]||photos.mohamed}} style={profileGlassStyles.avatar}/>
+          </LinearGradient>
+          <View style={profileGlassStyles.cameraButton}><Icon name="camera" size={18} color="#fff"/></View>
+        </TouchableOpacity>
+        <Text style={profileGlassStyles.profileName}>{user?.name||'Your profile'}{user?.age?`, ${user.age}`:''}</Text>
+        <View style={profileGlassStyles.locationPill}><Icon name="location" size={21} color="#ff35a2"/><Text style={profileGlassStyles.locationText}>{user?.city||'Add your city'}</Text></View>
+      </View>
+
+      <TouchableOpacity onPress={openEdit} style={profileGlassStyles.editButton} activeOpacity={0.85}>
+        <LinearGradient colors={['rgba(239,30,124,0.25)','rgba(32,25,88,0.72)','rgba(133,55,255,0.35)']} start={{x:0,y:0.5}} end={{x:1,y:0.5}} style={profileGlassStyles.editGradient}/>
+        <Icon name="create-outline" color="#ff56bc" size={23}/><Text style={profileGlassStyles.editText}>Edit profile</Text>
+      </TouchableOpacity>
+
+      <View style={profileGlassStyles.statsCard}>
+        <TouchableOpacity onPress={()=>navigation.navigate('Connections')} style={profileGlassStyles.statItem}>
+          <Icon name="heart-outline" size={24} color="#ff47a7"/><Text style={profileGlassStyles.statNumber}>{counts.matches}</Text><Text style={profileGlassStyles.statLabel}>Matches</Text>
+        </TouchableOpacity>
+        <View style={profileGlassStyles.statDivider}/>
+        <TouchableOpacity onPress={()=>navigation.navigate('Likes')} style={profileGlassStyles.statItem}>
+          <Icon name="thumbs-up" size={23} color="#ff47a7"/><Text style={profileGlassStyles.statNumber}>{counts.likes}</Text><Text style={profileGlassStyles.statLabel}>Likes You</Text>
+        </TouchableOpacity>
+        <View style={profileGlassStyles.statDivider}/>
+        <TouchableOpacity onPress={()=>navigation.navigate('Connections')} style={profileGlassStyles.statItem}>
+          <Icon name="people" size={24} color="#ff47a7"/><Text style={profileGlassStyles.statNumber}>{counts.connections}</Text><Text style={profileGlassStyles.statLabel}>Connections</Text>
+        </TouchableOpacity>
+      </View>
+
+      <TouchableOpacity onPress={openEdit} activeOpacity={0.85}>
+        <View style={profileGlassStyles.sectionHeading}><Icon name="heart" size={21} color="#ff399f"/><Text style={profileGlassStyles.sectionTitle}>Dating intentions</Text></View>
+        <LinearGradient colors={['#fb348d','#cb08a5','#7039ff']} start={{x:0,y:0.5}} end={{x:1,y:0.5}} style={profileGlassStyles.intentions}>
+          <Icon name="heart" size={21} color="rgba(255,255,255,0.85)"/><Text numberOfLines={1} style={profileGlassStyles.intentionText}>{user?.goals?.join(' · ')||'Add your dating intentions'}</Text><Icon name="chevron-forward" size={23} color="#fff"/>
+        </LinearGradient>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={openEdit} activeOpacity={0.85}>
+        <View style={profileGlassStyles.sectionHeading}><Icon name="person" size={21} color="#ff399f"/><Text style={profileGlassStyles.sectionTitle}>About me</Text></View>
+        <View style={profileGlassStyles.bioCard}><Text style={profileGlassStyles.bioText}>{user?.bio||'Add a short bio to your profile.'}</Text><View style={profileGlassStyles.pencilButton}><Icon name="pencil" size={17} color="#fff"/></View></View>
+      </TouchableOpacity>
+
+      <View style={profileGlassStyles.sectionHeading}><Icon name="star" size={21} color="#ff399f"/><Text style={profileGlassStyles.sectionTitle}>Interests</Text></View>
+      <View style={profileGlassStyles.interestsRow}>
+        {(user?.interests??[]).length ? (user?.interests??[]).slice(0,8).map((interest:string)=><View key={interest} style={profileGlassStyles.interestChip}><Text style={profileGlassStyles.interestText}>{interest}</Text></View>) : <TouchableOpacity onPress={openEdit} style={profileGlassStyles.addInterests}><Icon name="add" size={20} color="#ff62c9"/><Text style={profileGlassStyles.interestText}>Add interests</Text></TouchableOpacity>}
+        {(user?.interests??[]).length>0&&<TouchableOpacity onPress={openEdit} style={profileGlassStyles.addInterestSmall}><Icon name="add" size={19} color="#ff62c9"/></TouchableOpacity>}
+      </View>
+
+      <View style={profileGlassStyles.photosHeader}><View style={profileGlassStyles.sectionHeading}><Icon name="images" size={21} color="#ff399f"/><Text style={profileGlassStyles.sectionTitle}>My photos</Text></View><TouchableOpacity onPress={openEdit}><Text style={profileGlassStyles.manageText}>Manage ›</Text></TouchableOpacity></View>
+      <View style={profileGlassStyles.photosRow}>
+        {photosToShow.map((uri:string)=><TouchableOpacity key={uri} onPress={openEdit}><Image source={{uri}} style={profileGlassStyles.photoThumb}/></TouchableOpacity>)}
+        <TouchableOpacity onPress={openEdit} style={profileGlassStyles.addPhoto}><Icon name="add" size={30} color="#ff33a6"/><Text style={profileGlassStyles.addPhotoText}>Add photo</Text></TouchableOpacity>
+      </View>
+    </ScrollView>
+  </View>;
 }
+
+const profileGlassStyles = StyleSheet.create({
+  container:{flex:1,backgroundColor:'#111742'},
+  scroll:{paddingHorizontal:20,paddingTop:44,paddingBottom:34},
+  glowLeft:{position:'absolute',top:20,left:-150,width:290,height:650,borderRadius:160,backgroundColor:'rgba(255,31,133,0.18)'},
+  glowRight:{position:'absolute',right:-150,top:280,width:290,height:640,borderRadius:160,backgroundColor:'rgba(137,45,255,0.2)'},
+  topLine:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:5},
+  pageTitle:{fontSize:28,fontWeight:'900',color:'#fff'},
+  titleUnderline:{width:27,height:3,borderRadius:2,backgroundColor:'#ff42a1',marginTop:5},
+  settingsButton:{width:48,height:48,borderRadius:24,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(131,99,255,0.2)',borderWidth:1,borderColor:'rgba(255,255,255,0.22)',shadowColor:'#a33aff',shadowOpacity:0.45,shadowRadius:12,elevation:8},
+  hero:{alignItems:'center',marginTop:-2,marginBottom:17},
+  avatarWrap:{width:148,height:148,alignItems:'center',justifyContent:'center',marginBottom:10},
+  avatarRing:{width:144,height:144,borderRadius:72,alignItems:'center',justifyContent:'center',padding:5,borderWidth:1.5,borderColor:'#ff8ce1',shadowColor:'#ff3cae',shadowOpacity:0.9,shadowRadius:17,elevation:12},
+  avatar:{width:132,height:132,borderRadius:66,borderWidth:2,borderColor:'rgba(255,255,255,0.7)'},
+  cameraButton:{position:'absolute',right:2,bottom:4,width:40,height:40,borderRadius:20,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(88,48,160,0.95)',borderWidth:1.5,borderColor:'rgba(255,255,255,0.7)',elevation:5},
+  profileName:{fontSize:27,fontWeight:'900',color:'#fff',marginBottom:9},
+  locationPill:{height:42,alignSelf:'stretch',flexDirection:'row',alignItems:'center',gap:9,paddingHorizontal:15,borderRadius:24,backgroundColor:'rgba(46,36,104,0.48)',borderWidth:1,borderColor:'rgba(255,130,224,0.52)'},
+  locationText:{fontSize:15,fontWeight:'700',color:'#fff'},
+  editButton:{height:52,borderRadius:28,borderWidth:1.6,borderColor:'#ff59d1',alignItems:'center',justifyContent:'center',flexDirection:'row',gap:10,overflow:'hidden',shadowColor:'#ff29b6',shadowOpacity:0.45,shadowRadius:12,elevation:7,marginBottom:17},
+  editGradient:{...StyleSheet.absoluteFillObject},
+  editText:{fontSize:16,fontWeight:'800',color:'#ff8de1'},
+  statsCard:{height:88,borderRadius:24,flexDirection:'row',alignItems:'center',backgroundColor:'rgba(53,38,104,0.58)',borderWidth:1,borderColor:'rgba(255,255,255,0.18)',marginBottom:18,shadowColor:'#c632df',shadowOpacity:0.2,shadowRadius:13,elevation:5},
+  statItem:{flex:1,alignItems:'center',justifyContent:'center',gap:2},
+  statNumber:{fontSize:17,fontWeight:'800',color:'#fff'},
+  statLabel:{fontSize:12,color:'rgba(255,255,255,0.84)'},
+  statDivider:{width:1,height:54,backgroundColor:'rgba(207,126,255,0.45)'},
+  sectionHeading:{flexDirection:'row',alignItems:'center',gap:9,marginTop:3,marginBottom:8},
+  sectionTitle:{fontSize:16,fontWeight:'800',color:'#fff'},
+  intentions:{height:53,borderRadius:28,flexDirection:'row',alignItems:'center',gap:10,paddingHorizontal:15,marginBottom:16},
+  intentionText:{flex:1,color:'#fff',fontWeight:'700',fontSize:15},
+  bioCard:{minHeight:66,borderRadius:20,paddingHorizontal:15,paddingVertical:12,flexDirection:'row',alignItems:'center',justifyContent:'space-between',backgroundColor:'rgba(50,34,104,0.55)',borderWidth:1,borderColor:'rgba(255,94,207,0.35)',marginBottom:15},
+  bioText:{flex:1,color:'#fff',fontSize:15,lineHeight:21,marginRight:10},
+  pencilButton:{width:34,height:34,borderRadius:17,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(176,82,245,0.65)',borderWidth:1,borderColor:'rgba(255,255,255,0.22)'},
+  interestsRow:{flexDirection:'row',flexWrap:'wrap',alignItems:'center',gap:8,marginBottom:17},
+  interestChip:{paddingHorizontal:13,paddingVertical:8,borderRadius:20,backgroundColor:'rgba(90,39,137,0.55)',borderWidth:1,borderColor:'rgba(255,87,198,0.48)'},
+  interestText:{fontSize:13,fontWeight:'700',color:'#f7caff'},
+  addInterests:{minWidth:146,height:39,paddingHorizontal:13,borderRadius:22,flexDirection:'row',alignItems:'center',gap:7,backgroundColor:'rgba(69,33,120,0.58)',borderWidth:1,borderColor:'rgba(255,77,193,0.52)'},
+  addInterestSmall:{width:38,height:38,borderRadius:19,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(69,33,120,0.58)',borderWidth:1,borderColor:'rgba(255,77,193,0.52)'},
+  photosHeader:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:9},
+  manageText:{fontSize:14,fontWeight:'800',color:'#ff32aa'},
+  photosRow:{flexDirection:'row',alignItems:'center',gap:12},
+  photoThumb:{width:100,height:118,borderRadius:16,borderWidth:1.5,borderColor:'rgba(255,156,235,0.78)'},
+  addPhoto:{width:100,height:118,borderRadius:16,alignItems:'center',justifyContent:'center',borderWidth:1.5,borderStyle:'dashed',borderColor:'rgba(202,76,224,0.78)',backgroundColor:'rgba(36,25,80,0.35)'},
+  addPhotoText:{fontSize:12,fontWeight:'700',color:'#d994ec',marginTop:4},
+});
 function ProfileDetails({user}:any){const p=usePalette();return <View><Text style={[s.label,{color:p.text}]}>Dating intentions</Text><View style={[s.intention,{backgroundColor:p.dark?'#421332':'#ffe6f0'}]}><Text>💗</Text><Text style={s.pinkText}>{user?.goals?.join(' · ')||'Add your dating intentions'}</Text></View><Text style={[s.label,{color:p.text}]}>About me</Text><Text style={[s.detail,{color:p.muted}]}>{user?.bio||'Add a short bio to your profile.'}</Text>{user?.jobTitle||user?.education?<Text style={[s.detail,{color:p.muted,marginTop:4}]}>{[user.jobTitle,user.education].filter(Boolean).join(' · ')}</Text>:null}<Text style={[s.label,{color:p.text}]}>Interests</Text><View style={s.chips}>{(user?.interests??[]).map((x:string)=><View key={x} style={[s.chip,{backgroundColor:p.dark?'#491334':'#ffe7f1'}]}><Text style={s.chipText}>{x}</Text></View>)}</View></View>}
 
 export function LikesScreen({navigation}:any){
@@ -358,25 +765,287 @@ export function ConnectionsScreen({navigation}:any){
 }
 
 export function EditProfileScreen({navigation}:any){
-  const p=usePalette(); const {user,updateProfile}=useAuth();
-  const [name,setName]=useState(user?.name||''); const [age,setAge]=useState(String(user?.age??'')); const [bio,setBio]=useState(user?.bio||''); const [city,setCity]=useState(user?.city||''); const [job,setJob]=useState(user?.jobTitle||''); const [education,setEducation]=useState(user?.education||''); const [routine,setRoutine]=useState(user?.dailyRoutine||''); const [additional,setAdditional]=useState(user?.additionalInfo||''); const [goals,setGoals]=useState(user?.goals??[]); const [interests,setInterests]=useState(user?.interests??[]); const [newInterest,setNewInterest]=useState(''); const [images,setImages]=useState(user?.images??[]); const [saving,setSaving]=useState(false);
-  const save=async()=>{const parsedAge=Number(age);if(!name.trim()){Alert.alert('Name required','Enter your name to save the profile.');return;}if(!Number.isInteger(parsedAge)||parsedAge<18||parsedAge>100){Alert.alert('Invalid age','Enter an age from 18 to 100.');return;}setSaving(true);try{await updateProfile({name:name.trim(),age:parsedAge,bio,city,jobTitle:job,education,dailyRoutine:routine,additionalInfo:additional,goals,interests,images});Alert.alert('Profile saved','Your changes have been saved.');navigation.goBack();}catch(e:any){Alert.alert('Could not save',e?.message||'Please try again.');}finally{setSaving(false);}};
-  const choosePhoto=()=>launchImageLibrary({mediaType:'photo',selectionLimit:1,includeBase64:true,maxWidth:720,maxHeight:720,quality:0.5},response=>{if(response.didCancel||response.errorCode)return;const asset=response.assets?.[0];if(!asset?.base64){Alert.alert('Could not add photo','Please choose another image.');return;}const dataUri=`data:${asset.type||'image/jpeg'};base64,${asset.base64}`;setImages(items=>items.length>=6?items:[...items,dataUri]);});
-  const Input=({label,value,onChangeText,multiline=false}:any)=><><Text style={[s.label,{color:p.text}]}>{label}</Text><TextInput value={value} onChangeText={onChangeText} multiline={multiline} placeholder={label} placeholderTextColor={p.muted} style={[multiline?s.bioInput:s.nameTextInput,{color:p.text,borderColor:p.line,backgroundColor:p.surface,paddingHorizontal:10,borderWidth:multiline?1:0,minHeight:multiline?58:40,borderRadius:multiline?10:0}]}/></>;
-  return <View style={[s.page,{backgroundColor:p.bg}]}><View style={s.header}><TouchableOpacity onPress={()=>navigation.goBack()}><Icon name="chevron-back" size={28} color={p.text}/></TouchableOpacity><Text style={[s.headerTitle,{color:p.text}]}>Edit profile</Text><TouchableOpacity disabled={saving} onPress={save}><Text style={s.pinkText}>{saving?'Saving…':'Save'}</Text></TouchableOpacity></View><ScrollView contentContainerStyle={s.editScroll}><Text style={[s.sectionTitle,{color:p.text}]}>Photos</Text><Text style={[s.sub,{color:p.muted}]}>Photos are saved with your profile (up to 6).</Text><View style={s.editPhotos}>{images.map((uri,index)=><TouchableOpacity key={`${index}-${uri.slice(0,30)}`} onPress={()=>Alert.alert('Remove photo?','', [{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>setImages(items=>items.filter((_,i)=>i!==index))}])}><Image source={{uri}} style={s.editPhoto}/><Text style={{color:pink,textAlign:'center'}}>Remove</Text></TouchableOpacity>)}{images.length<6?<TouchableOpacity onPress={choosePhoto} style={[s.addPhoto,{borderColor:p.muted}]}><Text style={s.addPlus}>＋</Text></TouchableOpacity>:null}</View>
-    <Input label="About me" value={bio} onChangeText={setBio} multiline/><Text style={[s.label,{color:p.text}]}>Basic info</Text><View style={[s.nameInput,{borderColor:p.line}]}><Icon name="person-outline" size={18} color={p.text}/><TextInput value={name} onChangeText={setName} placeholder="Name" placeholderTextColor={p.muted} style={[s.nameTextInput,{color:p.text}]}/></View><Input label="Age" value={age} onChangeText={setAge}/><Input label="City" value={city} onChangeText={setCity}/><Text style={[s.label,{color:p.text}]}>Dating intentions</Text><View style={s.chips}>{['Long-term relationship','Something casual','Friendship'].map(goal=><TouchableOpacity key={goal} onPress={()=>setGoals(items=>items.includes(goal)?items.filter(item=>item!==goal):[...items,goal])} style={[s.chip,goals.includes(goal)&&{backgroundColor:'#ffd8e6'}]}><Text style={s.chipText}>{goals.includes(goal)?'✓ ':''}{goal}</Text></TouchableOpacity>)}</View><Text style={[s.label,{color:p.text}]}>Interests</Text><View style={s.chips}>{interests.map(x=><TouchableOpacity onPress={()=>setInterests(items=>items.filter(item=>item!==x))} key={x} style={s.chip}><Text style={s.chipText}>{x} ×</Text></TouchableOpacity>)}</View><View style={s.commentComposer}><TextInput value={newInterest} onChangeText={setNewInterest} onSubmitEditing={()=>{const v=newInterest.trim();if(v&&!interests.includes(v))setInterests(items=>[...items,v]);setNewInterest('');}} placeholder="Add an interest" placeholderTextColor={p.muted} style={[s.composerInput,{color:p.text,backgroundColor:p.surface}]}/><TouchableOpacity onPress={()=>{const v=newInterest.trim();if(v&&!interests.includes(v))setInterests(items=>[...items,v]);setNewInterest('');}} style={s.sendButton}><Icon name="add" color="#fff" size={22}/></TouchableOpacity></View><Text style={[s.sub,{color:p.muted}]}>Tap an interest to remove it.</Text><Text style={[s.label,{color:p.text}]}>Work & education</Text><Input label="Job title" value={job} onChangeText={setJob}/><Input label="Education" value={education} onChangeText={setEducation}/><Text style={[s.label,{color:p.text}]}>Lifestyle</Text><Input label="Daily routine" value={routine} onChangeText={setRoutine}/><Input label="Additional info" value={additional} onChangeText={setAdditional}/><TouchableOpacity disabled={saving} onPress={save} style={s.preview}><Icon name="checkmark-circle-outline" color={pink}/><Text style={s.pinkText}>{saving?'Saving…':'Save profile'}</Text></TouchableOpacity>
-  </ScrollView></View>;
+  const {user,updateProfile}=useAuth();
+  const [name,setName]=useState(user?.name||'');
+  const [age,setAge]=useState(String(user?.age??''));
+  const [bio,setBio]=useState(user?.bio||'');
+  const [city,setCity]=useState(user?.city||'');
+  const [job,setJob]=useState(user?.jobTitle||'');
+  const [education,setEducation]=useState(user?.education||'');
+  const [routine,setRoutine]=useState(user?.dailyRoutine||'');
+  const [additional,setAdditional]=useState(user?.additionalInfo||'');
+  const [goals,setGoals]=useState(user?.goals??[]);
+  const [interests,setInterests]=useState(user?.interests??[]);
+  const [newInterest,setNewInterest]=useState('');
+  const [images,setImages]=useState(user?.images??[]);
+  const [saving,setSaving]=useState(false);
+
+  const save=async()=>{
+    const parsedAge=Number(age);
+    if(!name.trim()){Alert.alert('Name required','Enter your name to save the profile.');return;}
+    if(!Number.isInteger(parsedAge)||parsedAge<18||parsedAge>100){Alert.alert('Invalid age','Enter an age from 18 to 100.');return;}
+    setSaving(true);
+    try{
+      await updateProfile({name:name.trim(),age:parsedAge,bio,city,jobTitle:job,education,dailyRoutine:routine,additionalInfo:additional,goals,interests,images});
+      Alert.alert('Profile saved','Your changes have been saved.');
+      navigation.goBack();
+    }catch(e:any){Alert.alert('Could not save',e?.message||'Please try again.');}
+    finally{setSaving(false);}
+  };
+  const choosePhoto=()=>launchImageLibrary({mediaType:'photo',selectionLimit:1,includeBase64:true,maxWidth:720,maxHeight:720,quality:0.5},response=>{
+    if(response.didCancel||response.errorCode)return;
+    const asset=response.assets?.[0];
+    if(!asset?.base64){Alert.alert('Could not add photo','Please choose another image.');return;}
+    const dataUri=`data:${asset.type||'image/jpeg'};base64,${asset.base64}`;
+    setImages(items=>items.length>=6?items:[...items,dataUri]);
+  });
+  const addInterest=()=>{
+    const value=newInterest.trim();
+    if(value&&!interests.includes(value))setInterests(items=>[...items,value]);
+    setNewInterest('');
+  };
+  const Field=({label,value,onChangeText,multiline=false,keyboardType}:any)=><View style={editGlassStyles.fieldWrap}>
+    <Text style={editGlassStyles.fieldLabel}>{label}</Text>
+    <TextInput value={value} onChangeText={onChangeText} multiline={multiline} keyboardType={keyboardType} placeholder={label} placeholderTextColor="rgba(232,207,246,0.52)" style={[editGlassStyles.input,multiline&&editGlassStyles.multilineInput]}/>
+  </View>;
+
+  return <View style={editGlassStyles.container}>
+    <StatusBar barStyle="light-content"/>
+    <LinearGradient colors={['#fb287a','#731365','#111a50','#271454','#7829be']} locations={[0,0.22,0.52,0.8,1]} start={{x:0,y:0.05}} end={{x:1,y:0.95}} style={StyleSheet.absoluteFillObject}/>
+    <View pointerEvents="none" style={editGlassStyles.glowLeft}/>
+    <View pointerEvents="none" style={editGlassStyles.glowRight}/>
+    <View style={editGlassStyles.header}>
+      <TouchableOpacity onPress={()=>navigation.goBack()} style={editGlassStyles.backButton} accessibilityLabel="Go back"><Icon name="chevron-back" size={25} color="#fff"/></TouchableOpacity>
+      <View style={editGlassStyles.headerTitleWrap}><Text style={editGlassStyles.headerTitle}>Edit profile</Text><Text style={editGlassStyles.headerSubtitle}>Make it yours</Text></View>
+      <TouchableOpacity disabled={saving} onPress={save} style={editGlassStyles.headerSave}><Text style={editGlassStyles.headerSaveText}>{saving?'Saving…':'Save'}</Text></TouchableOpacity>
+    </View>
+    <ScrollView contentContainerStyle={editGlassStyles.scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false}>
+      <View style={editGlassStyles.sectionHead}><Icon name="images" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Photos</Text><Text style={editGlassStyles.sectionHint}>{images.length}/6</Text></View>
+      <Text style={editGlassStyles.helper}>Choose up to six photos for your profile.</Text>
+      <View style={editGlassStyles.photoGrid}>
+        {images.map((uri,index)=><View key={`${index}-${uri.slice(0,30)}`} style={editGlassStyles.photoWrap}>
+          <Image source={{uri}} style={editGlassStyles.photo}/>
+          <TouchableOpacity style={editGlassStyles.removePhoto} onPress={()=>Alert.alert('Remove photo?','Remove this photo from your profile?', [{text:'Cancel',style:'cancel'},{text:'Remove',style:'destructive',onPress:()=>setImages(items=>items.filter((_,i)=>i!==index))}])} accessibilityLabel="Remove photo"><Icon name="close" size={15} color="#fff"/></TouchableOpacity>
+        </View>)}
+        {images.length<6&&<TouchableOpacity onPress={choosePhoto} style={editGlassStyles.addPhoto}><Icon name="add" size={30} color="#ff3ca9"/><Text style={editGlassStyles.addPhotoText}>Add photo</Text></TouchableOpacity>}
+      </View>
+
+      <View style={editGlassStyles.sectionHead}><Icon name="person" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Basic info</Text></View>
+      <View style={editGlassStyles.inlineFields}><View style={{flex:1}}><Field label="Name" value={name} onChangeText={setName}/></View><View style={editGlassStyles.ageField}><Field label="Age" value={age} onChangeText={setAge} keyboardType="number-pad"/></View></View>
+      <Field label="City" value={city} onChangeText={setCity}/>
+      <Field label="About me" value={bio} onChangeText={setBio} multiline/>
+
+      <View style={editGlassStyles.sectionHead}><Icon name="heart" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Dating intentions</Text></View>
+      <View style={editGlassStyles.chips}>{['Long-term relationship','Something casual','Friendship'].map(goal=>{
+        const selected=goals.includes(goal);
+        return <TouchableOpacity key={goal} onPress={()=>setGoals(items=>items.includes(goal)?items.filter(item=>item!==goal):[...items,goal])} style={[editGlassStyles.chip,selected&&editGlassStyles.chipSelected]}><Text style={[editGlassStyles.chipText,selected&&editGlassStyles.chipTextSelected]}>{selected?'✓  ':''}{goal}</Text></TouchableOpacity>;
+      })}</View>
+
+      <View style={editGlassStyles.sectionHead}><Icon name="star" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Interests</Text></View>
+      <View style={editGlassStyles.chips}>{interests.map((item:string)=><TouchableOpacity onPress={()=>setInterests(items=>items.filter(value=>value!==item))} key={item} style={editGlassStyles.chip}><Text style={editGlassStyles.chipText}>{item}  ×</Text></TouchableOpacity>)}</View>
+      <View style={editGlassStyles.addInterestRow}><TextInput value={newInterest} onChangeText={setNewInterest} onSubmitEditing={addInterest} placeholder="Add an interest" placeholderTextColor="rgba(232,207,246,0.52)" style={editGlassStyles.interestInput}/><TouchableOpacity onPress={addInterest} style={editGlassStyles.addInterestButton}><Icon name="add" size={22} color="#fff"/></TouchableOpacity></View>
+      <Text style={editGlassStyles.helper}>Tap an interest to remove it.</Text>
+
+      <View style={editGlassStyles.sectionHead}><Icon name="briefcase" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Work & education</Text></View>
+      <Field label="Job title" value={job} onChangeText={setJob}/>
+      <Field label="Education" value={education} onChangeText={setEducation}/>
+      <View style={editGlassStyles.sectionHead}><Icon name="sparkles" size={20} color="#ff48ad"/><Text style={editGlassStyles.sectionTitle}>Lifestyle</Text></View>
+      <Field label="Daily routine" value={routine} onChangeText={setRoutine}/>
+      <Field label="Additional info" value={additional} onChangeText={setAdditional} multiline/>
+      <TouchableOpacity disabled={saving} onPress={save} activeOpacity={0.86} style={editGlassStyles.saveButton}>
+        <LinearGradient colors={['#ff4d96','#d01db7','#843bff']} start={{x:0,y:0.5}} end={{x:1,y:0.5}} style={editGlassStyles.saveGradient}/>
+        <Icon name="checkmark-circle-outline" size={22} color="#fff"/><Text style={editGlassStyles.saveButtonText}>{saving?'Saving…':'Save profile'}</Text>
+      </TouchableOpacity>
+    </ScrollView>
+  </View>;
 }
 
+const editGlassStyles = StyleSheet.create({
+  container:{flex:1,backgroundColor:'#111742'},
+  glowLeft:{position:'absolute',top:20,left:-155,width:290,height:620,borderRadius:160,backgroundColor:'rgba(255,31,133,0.18)'},
+  glowRight:{position:'absolute',right:-155,top:330,width:300,height:650,borderRadius:160,backgroundColor:'rgba(137,45,255,0.2)'},
+  header:{paddingTop:42,paddingHorizontal:20,paddingBottom:12,flexDirection:'row',alignItems:'center',gap:12},
+  backButton:{width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(120,85,215,0.25)',borderWidth:1,borderColor:'rgba(255,255,255,0.2)'},
+  headerTitleWrap:{flex:1},
+  headerTitle:{fontSize:23,fontWeight:'900',color:'#fff'},
+  headerSubtitle:{fontSize:12,color:'rgba(255,255,255,0.65)',marginTop:2},
+  headerSave:{paddingHorizontal:17,paddingVertical:9,borderRadius:20,backgroundColor:'rgba(237,42,150,0.23)',borderWidth:1,borderColor:'rgba(255,111,213,0.65)'},
+  headerSaveText:{fontSize:14,fontWeight:'800',color:'#ff9be0'},
+  scroll:{paddingHorizontal:20,paddingTop:8,paddingBottom:34},
+  sectionHead:{flexDirection:'row',alignItems:'center',gap:9,marginTop:14,marginBottom:6},
+  sectionTitle:{fontSize:17,fontWeight:'800',color:'#fff'},
+  sectionHint:{marginLeft:'auto',fontSize:12,fontWeight:'700',color:'#e5a5f3'},
+  helper:{fontSize:12,color:'rgba(255,255,255,0.65)',marginBottom:10},
+  photoGrid:{flexDirection:'row',flexWrap:'wrap',gap:9,marginBottom:3},
+  photoWrap:{position:'relative'},
+  photo:{width:(width-67)/3,height:124,borderRadius:16,borderWidth:1.5,borderColor:'rgba(255,151,232,0.75)'},
+  removePhoto:{position:'absolute',right:6,top:6,width:25,height:25,borderRadius:13,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(31,20,65,0.86)',borderWidth:1,borderColor:'rgba(255,255,255,0.35)'},
+  addPhoto:{width:(width-67)/3,height:124,borderRadius:16,alignItems:'center',justifyContent:'center',borderWidth:1.5,borderStyle:'dashed',borderColor:'rgba(208,86,224,0.8)',backgroundColor:'rgba(36,25,80,0.35)'},
+  addPhotoText:{fontSize:12,fontWeight:'700',color:'#db9cec',marginTop:4},
+  inlineFields:{flexDirection:'row',gap:10},
+  ageField:{width:94},
+  fieldWrap:{marginBottom:10},
+  fieldLabel:{fontSize:12,fontWeight:'700',color:'#f0b5ea',marginBottom:6,marginLeft:3},
+  input:{minHeight:46,paddingHorizontal:13,paddingVertical:10,borderRadius:15,borderWidth:1,borderColor:'rgba(255,105,205,0.34)',backgroundColor:'rgba(45,32,100,0.55)',fontSize:15,color:'#fff'},
+  multilineInput:{minHeight:96,textAlignVertical:'top'},
+  chips:{flexDirection:'row',flexWrap:'wrap',gap:8,marginBottom:7},
+  chip:{paddingHorizontal:13,paddingVertical:9,borderRadius:20,backgroundColor:'rgba(72,37,124,0.58)',borderWidth:1,borderColor:'rgba(255,90,196,0.45)'},
+  chipSelected:{backgroundColor:'rgba(228,28,140,0.45)',borderColor:'#ff82d2'},
+  chipText:{fontSize:13,fontWeight:'700',color:'#f1c8f4'},
+  chipTextSelected:{color:'#fff'},
+  addInterestRow:{flexDirection:'row',alignItems:'center',gap:8,marginTop:4},
+  interestInput:{flex:1,height:44,paddingHorizontal:14,borderRadius:23,borderWidth:1,borderColor:'rgba(255,88,193,0.4)',backgroundColor:'rgba(52,32,110,0.58)',color:'#fff'},
+  addInterestButton:{width:42,height:42,borderRadius:21,alignItems:'center',justifyContent:'center',backgroundColor:'#db2bb7',borderWidth:1,borderColor:'rgba(255,255,255,0.35)'},
+  saveButton:{height:52,borderRadius:28,marginTop:20,marginBottom:18,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:9,overflow:'hidden',borderWidth:1,borderColor:'rgba(255,255,255,0.5)',shadowColor:'#ff39bb',shadowOpacity:0.65,shadowRadius:13,elevation:8},
+  saveGradient:{...StyleSheet.absoluteFillObject},
+  saveButtonText:{fontSize:16,fontWeight:'800',color:'#fff'},
+});
+
 export function AmorviScreen(){
-  const p=usePalette(); const {token,updateLocation}=useAuth(); const [tab,setTab]=useState('Discover'); const [profiles,setProfiles]=useState<any[]>([]); const [index,setIndex]=useState(0); const [loading,setLoading]=useState(false); const [loadError,setLoadError]=useState('');
-  const load=useCallback(async()=>{if(!token)return;setLoading(true);setLoadError('');try{const path=tab==='Discover'?'/users/nearby':tab==='Interested'?'/interested':'/likes/received';const result=await apiRequest<any>(token,path);const items=tab==='Discover'?result.users??[]:result.profiles??[];setProfiles(items);setIndex(0);}catch(e:any){setProfiles([]);setLoadError(e.message||'Could not load profiles.');}finally{setLoading(false);}},[token,tab]);
-  useEffect(()=>{load();},[load]); const current=profiles[index];
-  const setNearbyLocation=async()=>{try{const point=await getDeviceLocation();await updateLocation(point.latitude,point.longitude);await load();}catch(e:any){Alert.alert('Location unavailable',e.message);}};
-  const act=async(action:string)=>{if(!token||!current)return;try{if(tab==='Likes You'){if(action==='like'){const result=await apiRequest<any>(token,`/likes/${current.id}`,{method:'POST'});if(result.match)Alert.alert('It’s a match!',`You and ${current.name} can start chatting.`);}else await apiRequest(token,`/likes/${current.id}`,{method:'DELETE'});}else if(tab==='Interested'){if(action==='remove')await apiRequest(token,`/interested/${current.id}`,{method:'DELETE'});else await apiRequest(token,`/likes/${current.id}`,{method:'POST'});}else if(action==='like'){const result=await apiRequest<any>(token,`/likes/${current.id}`,{method:'POST'});if(result.match)Alert.alert('It’s a match!',`You and ${current.name} can start chatting.`);}else if(action==='interested')await apiRequest(token,`/interested/${current.id}`,{method:'POST'});else await apiRequest(token,`/passes/${current.id}`,{method:'POST'});setProfiles(items=>items.filter((_,i)=>i!==index));setIndex(0);}catch(e:any){Alert.alert('Could not update profile',e.message);}};
-  const profileCard=current?<><Text style={[s.label,{color:p.text}]}>{tab==='Discover'?'Find your connection':tab==='Interested'?'Your interested profiles':'People who liked you'}</Text><Image source={{uri:current.images?.[0]||photos.emily}} style={s.discoveryImage}/><LinearGradient colors={['transparent','rgba(0,0,0,.9)']} style={s.discoveryInfo}><Text style={s.discoveryName}>{current.name}{current.age?`, ${current.age}`:''} 💗</Text><Text style={s.discoverySub}>{current.city||'Nearby'}{current.distance!=null?` · ${(current.distance/1000).toFixed(1)} km away`:''}</Text><View style={s.discoveryChips}>{(current.interests??[]).slice(0,3).map((x:string)=><Text key={x} style={s.cardChip}>{x}</Text>)}</View></LinearGradient><View style={s.bigActions}>{tab==='Discover'?<><TouchableOpacity onPress={()=>act('pass')} style={s.bigPass}><Icon name="close" size={38}/></TouchableOpacity><TouchableOpacity onPress={()=>act('like')} style={s.bigLike}><Icon name="heart" size={38} color="#fff"/></TouchableOpacity><TouchableOpacity onPress={()=>act('interested')} style={s.bigPass}><Icon name="bookmark" size={31} color={purple}/></TouchableOpacity></>:<><TouchableOpacity onPress={()=>act(tab==='Interested'?'remove':'pass')} style={s.bigPass}><Icon name="close" size={32}/></TouchableOpacity><TouchableOpacity onPress={()=>act('like')} style={s.bigLike}><Icon name="heart" size={34} color="#fff"/></TouchableOpacity></>}</View></>:null;
-  return <View style={[s.page,{backgroundColor:p.bg}]}><Header title="Amorvi"/><View style={s.scroll}><View style={s.tabs}>{['Discover','Interested','Likes You'].map(x=><Pill key={x} label={x} active={tab===x} onPress={()=>setTab(x)}/>)}</View>{loading?<ActivityIndicator color={pink} style={{marginTop:30}}/>:profileCard??<View style={s.emptyBlock}><Icon name={loadError?'location-outline':'heart-outline'} size={38} color={pink}/><Text style={[s.sub,{color:p.muted,textAlign:'center'}]}>{loadError|| (tab==='Discover'?'No nearby profiles yet. Set your location and try again.':tab==='Interested'?'Profiles you save will appear here.':'No one has liked you yet.')}</Text>{loadError?<TouchableOpacity onPress={loadError.toLowerCase().includes('location')?setNearbyLocation:load} style={s.outlineButton}><Text style={s.pinkText}>{loadError.toLowerCase().includes('location')?'Use my location':'Try again'}</Text></TouchableOpacity>:null}</View>}</View></View>;
+  const {token,updateLocation}=useAuth();
+  const [tab,setTab]=useState('Discover');
+  const [profiles,setProfiles]=useState<any[]>([]);
+  const [index,setIndex]=useState(0);
+  const [loading,setLoading]=useState(false);
+  const [loadError,setLoadError]=useState('');
+
+  const load=useCallback(async()=>{
+    if(!token)return;
+    setLoading(true);
+    setLoadError('');
+    try{
+      const path=tab==='Discover'?'/users/nearby':tab==='Interested'?'/interested':'/likes/received';
+      const result=await apiRequest<any>(token,path);
+      const items=tab==='Discover'?result.users??[]:result.profiles??[];
+      setProfiles(items);
+      setIndex(0);
+    }catch(e:any){setProfiles([]);setLoadError(e.message||'Could not load profiles.');}
+    finally{setLoading(false);}
+  },[token,tab]);
+  useEffect(()=>{load();},[load]);
+  const current=profiles[index];
+  const setNearbyLocation=async()=>{
+    try{const point=await getDeviceLocation();await updateLocation(point.latitude,point.longitude);await load();}
+    catch(e:any){Alert.alert('Location unavailable',e.message);}
+  };
+  const act=async(action:string)=>{
+    if(!token||!current)return;
+    try{
+      if(tab==='Likes You'){
+        if(action==='like'){
+          const result=await apiRequest<any>(token,`/likes/${current.id}`,{method:'POST'});
+          if(result.match)Alert.alert('It’s a match!',`You and ${current.name} can start chatting.`);
+        }else await apiRequest(token,`/likes/${current.id}`,{method:'DELETE'});
+      }else if(tab==='Interested'){
+        if(action==='remove')await apiRequest(token,`/interested/${current.id}`,{method:'DELETE'});
+        else await apiRequest(token,`/likes/${current.id}`,{method:'POST'});
+      }else if(action==='like'){
+        const result=await apiRequest<any>(token,`/likes/${current.id}`,{method:'POST'});
+        if(result.match)Alert.alert('It’s a match!',`You and ${current.name} can start chatting.`);
+      }else if(action==='interested')await apiRequest(token,`/interested/${current.id}`,{method:'POST'});
+      else await apiRequest(token,`/passes/${current.id}`,{method:'POST'});
+      setProfiles(items=>items.filter((_,i)=>i!==index));
+      setIndex(0);
+    }catch(e:any){Alert.alert('Could not update profile',e.message);}
+  };
+
+  return <View style={amorviGlassStyles.container}>
+    <StatusBar barStyle="light-content"/>
+    <LinearGradient colors={['#fb287a','#711467','#101b50','#22134f','#7829be']} locations={[0,0.22,0.52,0.78,1]} start={{x:0,y:0.05}} end={{x:1,y:0.95}} style={StyleSheet.absoluteFillObject}/>
+    <View pointerEvents="none" style={amorviGlassStyles.glowLeft}/>
+    <View pointerEvents="none" style={amorviGlassStyles.glowRight}/>
+    <ScrollView contentContainerStyle={amorviGlassStyles.scroll} showsVerticalScrollIndicator={false}>
+      <View style={amorviGlassStyles.header}>
+        <View style={amorviGlassStyles.brand}><Icon name="heart" size={33} color="#ff68ac"/><View><Text style={amorviGlassStyles.logo}>Amorvi</Text><Text style={amorviGlassStyles.subtitle}>Discover your connection</Text></View></View>
+        <TouchableOpacity onPress={setNearbyLocation} style={amorviGlassStyles.locationButton} accessibilityLabel="Use my location"><Icon name="locate" size={22} color="#fff"/></TouchableOpacity>
+      </View>
+      <View style={amorviGlassStyles.tabs}>
+        {['Discover','Interested','Likes You'].map((item,indexTab)=>{
+          const icon=indexTab===0?'sparkles':indexTab===1?'bookmark':'heart';
+          return <TouchableOpacity key={item} onPress={()=>setTab(item)} activeOpacity={0.86} style={amorviGlassStyles.tabWrap}>
+            {tab===item?<LinearGradient colors={['#ff579b','#ee0d8b']} style={[amorviGlassStyles.tab,amorviGlassStyles.tabActive]}><Icon name={icon} size={18} color="#fff"/><Text style={amorviGlassStyles.tabText}>{item}</Text></LinearGradient>:<View style={amorviGlassStyles.tab}><Icon name={icon} size={18} color="#fff"/><Text style={amorviGlassStyles.tabText}>{item}</Text></View>}
+          </TouchableOpacity>;
+        })}
+      </View>
+      <View style={amorviGlassStyles.locationLabel}><Icon name="location" size={17} color="#ff4eaa"/><Text style={amorviGlassStyles.locationLabelText}>{current?.city||'People near you'}</Text><TouchableOpacity onPress={setNearbyLocation}><Text style={amorviGlassStyles.changeLocation}>Change</Text></TouchableOpacity></View>
+      {loading?<ActivityIndicator color="#ff58b4" size="large" style={{marginTop:90}}/>:current?(
+        <View style={amorviGlassStyles.profileCard}>
+          <Image source={{uri:current.images?.[0]||photos.emily}} style={amorviGlassStyles.profileImage}/>
+          <LinearGradient colors={['transparent','rgba(12,12,40,0.25)','rgba(14,10,40,0.94)']} locations={[0,0.42,1]} style={amorviGlassStyles.profileShade}/>
+          <View style={amorviGlassStyles.cardContent}>
+            <View style={amorviGlassStyles.distancePill}><Icon name="location-outline" size={14} color="#fff"/><Text style={amorviGlassStyles.distanceText}>{current.city||'Nearby'}{current.distance!=null?` · ${(current.distance/1000).toFixed(1)} km`:''}</Text></View>
+            <Text style={amorviGlassStyles.personName}>{current.name}{current.age?`, ${current.age}`:''}</Text>
+            <Text numberOfLines={3} style={amorviGlassStyles.personBio}>{current.bio||'Say hello and start a conversation.'}</Text>
+            <View style={amorviGlassStyles.interests}>{(current.interests??[]).slice(0,3).map((item:string)=><View key={item} style={amorviGlassStyles.interest}><Text style={amorviGlassStyles.interestText}>{item}</Text></View>)}</View>
+          </View>
+        </View>
+      ):(
+        <View style={amorviGlassStyles.emptyCard}>
+          <View style={amorviGlassStyles.emptyIcon}><Icon name={loadError?'cloud-offline-outline':tab==='Interested'?'bookmark-outline':tab==='Likes You'?'heart-outline':'sparkles-outline'} size={38} color="#ff73c6"/></View>
+          <Text style={amorviGlassStyles.emptyTitle}>{loadError?'Could not load profiles':tab==='Discover'?'No profiles nearby':tab==='Interested'?'No saved profiles yet':'No likes yet'}</Text>
+          <Text style={amorviGlassStyles.emptyCopy}>{loadError|| (tab==='Discover'?'Try changing your location or check back soon.':tab==='Interested'?'Profiles you save will appear here.':'When someone likes you, you’ll see them here.')}</Text>
+          <TouchableOpacity onPress={loadError.toLowerCase().includes('location')?setNearbyLocation:load} style={amorviGlassStyles.retryButton}>
+            <LinearGradient colors={['#ff4d96','#d01db7','#843bff']} start={{x:0,y:0.5}} end={{x:1,y:0.5}} style={amorviGlassStyles.retryGradient}/>
+            <Icon name={loadError.toLowerCase().includes('location')?'locate':'refresh'} size={19} color="#fff"/><Text style={amorviGlassStyles.retryText}>{loadError.toLowerCase().includes('location')?'Use my location':'Try again'}</Text>
+          </TouchableOpacity>
+        </View>
+      )}
+      {current&&<View style={amorviGlassStyles.actions}>
+        {tab==='Discover'?<>
+          <TouchableOpacity onPress={()=>act('pass')} style={amorviGlassStyles.secondaryAction}><Icon name="close" size={28} color="#fff"/></TouchableOpacity>
+          <TouchableOpacity onPress={()=>act('like')} style={amorviGlassStyles.likeAction}><LinearGradient colors={['#ff4e98','#e91caa']} style={amorviGlassStyles.actionGradient}/><Icon name="heart" size={29} color="#fff"/></TouchableOpacity>
+          <TouchableOpacity onPress={()=>act('interested')} style={amorviGlassStyles.secondaryAction}><Icon name="bookmark" size={23} color="#fff"/></TouchableOpacity>
+        </>:<>
+          <TouchableOpacity onPress={()=>act(tab==='Interested'?'remove':'pass')} style={amorviGlassStyles.secondaryAction}><Icon name="close" size={27} color="#fff"/></TouchableOpacity>
+          <TouchableOpacity onPress={()=>act('like')} style={amorviGlassStyles.likeAction}><LinearGradient colors={['#ff4e98','#e91caa']} style={amorviGlassStyles.actionGradient}/><Icon name="heart" size={28} color="#fff"/><Text style={amorviGlassStyles.likeBackText}>{tab==='Likes You'?'Like back':'Like'}</Text></TouchableOpacity>
+        </>}
+      </View>}
+    </ScrollView>
+  </View>;
 }
+
+const amorviGlassStyles = StyleSheet.create({
+  container:{flex:1,backgroundColor:'#111742'},
+  glowLeft:{position:'absolute',top:20,left:-155,width:290,height:640,borderRadius:160,backgroundColor:'rgba(255,31,133,0.17)'},
+  glowRight:{position:'absolute',right:-150,top:280,width:300,height:650,borderRadius:160,backgroundColor:'rgba(137,45,255,0.2)'},
+  scroll:{paddingHorizontal:20,paddingTop:44,paddingBottom:35},
+  header:{flexDirection:'row',alignItems:'center',justifyContent:'space-between',marginBottom:23},
+  brand:{flexDirection:'row',alignItems:'center',gap:10},
+  logo:{fontSize:25,fontWeight:'900',color:'#fff'},
+  subtitle:{fontSize:11,color:'rgba(255,255,255,0.72)',marginTop:1},
+  locationButton:{width:46,height:46,borderRadius:23,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(125,86,237,0.23)',borderWidth:1,borderColor:'rgba(255,255,255,0.22)',shadowColor:'#a33aff',shadowOpacity:0.4,shadowRadius:10,elevation:6},
+  tabs:{flexDirection:'row',gap:7,marginBottom:13},
+  tabWrap:{flex:1},
+  tab:{height:43,borderRadius:24,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:5,backgroundColor:'rgba(73,65,146,0.23)',borderWidth:1,borderColor:'rgba(255,255,255,0.14)'},
+  tabActive:{borderColor:'rgba(255,255,255,0.62)',shadowColor:'#ff419d',shadowOpacity:0.55,shadowRadius:10,elevation:7},
+  tabText:{fontSize:12,fontWeight:'700',color:'#fff'},
+  locationLabel:{height:39,flexDirection:'row',alignItems:'center',gap:7,marginBottom:12,paddingHorizontal:12,borderRadius:20,backgroundColor:'rgba(45,34,101,0.45)',borderWidth:1,borderColor:'rgba(255,255,255,0.15)'},
+  locationLabelText:{flex:1,fontSize:13,fontWeight:'700',color:'#fff'},
+  changeLocation:{fontSize:12,fontWeight:'800',color:'#ff72cb'},
+  profileCard:{width:'100%',height:450,borderRadius:26,overflow:'hidden',borderWidth:1.5,borderColor:'rgba(255,143,226,0.73)',backgroundColor:'rgba(45,30,91,0.72)',shadowColor:'#ff38c3',shadowOpacity:0.45,shadowRadius:17,elevation:10},
+  profileImage:{...StyleSheet.absoluteFillObject,width:'100%',height:'100%',resizeMode:'cover'},
+  profileShade:{...StyleSheet.absoluteFillObject},
+  cardContent:{position:'absolute',left:18,right:18,bottom:18},
+  distancePill:{alignSelf:'flex-start',height:29,paddingHorizontal:10,borderRadius:16,flexDirection:'row',alignItems:'center',gap:5,backgroundColor:'rgba(44,33,87,0.65)',borderWidth:1,borderColor:'rgba(255,255,255,0.24)',marginBottom:9},
+  distanceText:{fontSize:12,fontWeight:'700',color:'#fff'},
+  personName:{fontSize:27,fontWeight:'900',color:'#fff',textShadowColor:'rgba(0,0,0,0.38)',textShadowRadius:8},
+  personBio:{fontSize:13,lineHeight:19,color:'rgba(255,255,255,0.88)',marginTop:5},
+  interests:{flexDirection:'row',flexWrap:'wrap',gap:7,marginTop:12},
+  interest:{paddingHorizontal:11,paddingVertical:6,borderRadius:17,backgroundColor:'rgba(101,46,139,0.65)',borderWidth:1,borderColor:'rgba(255,145,226,0.5)'},
+  interestText:{fontSize:12,fontWeight:'700',color:'#ffe0fb'},
+  actions:{flexDirection:'row',alignItems:'center',justifyContent:'center',gap:23,marginTop:19,marginBottom:6},
+  secondaryAction:{width:54,height:54,borderRadius:27,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(77,55,142,0.42)',borderWidth:1.2,borderColor:'rgba(255,255,255,0.34)',shadowColor:'#a647ef',shadowOpacity:0.27,shadowRadius:9,elevation:5},
+  likeAction:{minWidth:72,height:60,paddingHorizontal:18,borderRadius:32,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,overflow:'hidden',borderWidth:1,borderColor:'rgba(255,255,255,0.55)',shadowColor:'#ff39aa',shadowOpacity:0.62,shadowRadius:13,elevation:8},
+  actionGradient:{...StyleSheet.absoluteFillObject},
+  likeBackText:{fontSize:14,fontWeight:'800',color:'#fff'},
+  emptyCard:{minHeight:390,alignItems:'center',justifyContent:'center',paddingHorizontal:28,borderRadius:26,backgroundColor:'rgba(48,35,101,0.48)',borderWidth:1,borderColor:'rgba(255,255,255,0.19)',marginTop:4},
+  emptyIcon:{width:76,height:76,borderRadius:38,alignItems:'center',justifyContent:'center',backgroundColor:'rgba(202,46,164,0.18)',borderWidth:1,borderColor:'rgba(255,116,211,0.45)',marginBottom:17},
+  emptyTitle:{fontSize:20,fontWeight:'900',color:'#fff',textAlign:'center'},
+  emptyCopy:{fontSize:14,lineHeight:21,color:'rgba(255,255,255,0.72)',textAlign:'center',marginTop:8},
+  retryButton:{height:46,minWidth:150,paddingHorizontal:18,borderRadius:24,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:8,overflow:'hidden',borderWidth:1,borderColor:'rgba(255,255,255,0.48)',marginTop:19},
+  retryGradient:{...StyleSheet.absoluteFillObject},
+  retryText:{fontSize:14,fontWeight:'800',color:'#fff'},
+});
 
 export function RadarScreen(){
   const p=usePalette(); const {token,updateLocation}=useAuth(); const [mode,setMode]=useState('Love'); const [interest,setInterest]=useState('All interests'); const [profiles,setProfiles]=useState<any[]>([]); const [index,setIndex]=useState(0); const [loading,setLoading]=useState(false); const [error,setError]=useState(''); const current=profiles[index];

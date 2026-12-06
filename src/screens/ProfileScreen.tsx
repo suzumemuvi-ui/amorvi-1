@@ -56,6 +56,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
     uri: string;
     type: 'photo' | 'video';
     timestamp: number;
+    sticker?: string;
   } | null>(null);
   const [timeRemaining, setTimeRemaining] = useState('');
 
@@ -182,6 +183,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
     uri: string;
     type: 'photo' | 'video';
     timestamp: number;
+    sticker?: string;
   }) => {
     setStory(storyData);
   };
