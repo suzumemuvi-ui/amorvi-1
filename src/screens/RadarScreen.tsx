@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   View,
   Text,
@@ -12,6 +12,7 @@ import {
 } from 'react-native';
 
 import { useNavigation } from '@react-navigation/native';
+import { useAuth } from '../context/AuthContextV2';
 
 import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
@@ -40,11 +41,14 @@ import {
   type InterestZone,
 } from '../services/radarModes';
 
+import { apiRequest } from '../services/apiClient';
+import { getDeviceLocation } from '../services/deviceLocation';
 
 const { width, height } = Dimensions.get('window');
 
 const RadarScreen = () => {
   const navigation = useNavigation<any>();
+  const { user: authUser, token, updateLocation, logout } = useAuth();
 
   const mapRef = useRef(null);
 
@@ -58,47 +62,7 @@ const RadarScreen = () => {
   const [userZones, setUserZones] = useState<InterestZone[]>([]);
   const [highMatchCount, setHighMatchCount] = useState(0);
 
-  const [nearbyUsers] = useState<NearbyUser[]>([
-    {
-      id: '2',
-      name: 'Ana',
-      distance: 8,
-      age: 23,
-      latitude: 41.9987,
-      longitude: 21.4259,
-      interests: ['travel', 'fitness', 'culture'],
-      countries: ['Italy', 'Greece', 'Thailand'],
-      bio: 'Backpacker and culture lover. Always planning the next city escape.',
-      city: 'Skopje',
-      goals: ['friendship', 'networking'],
-    },
-    {
-      id: '3',
-      name: 'Sarah',
-      distance: 12,
-      age: 24,
-      latitude: 41.9978,
-      longitude: 21.4265,
-      interests: ['travel', 'coffee', 'photography'],
-      countries: ['Spain', 'Japan', 'Mexico'],
-      bio: 'Travel blogger sharing local food and hidden gems around the world.',
-      city: 'Skopje',
-      goals: ['relationship', 'dating'],
-    },
-    {
-      id: '4',
-      name: 'Emma',
-      distance: 15,
-      age: 22,
-      latitude: 41.9992,
-      longitude: 21.4243,
-      interests: ['travel', 'music', 'art'],
-      countries: ['France', 'New Zealand', 'Morocco'],
-      bio: 'Festival traveler who loves music, art, and last-minute weekend trips.',
-      city: 'Skopje',
-      goals: ['networking', 'events'],
-    },
-  ]);
+  const [nearbyUsers, setNearbyUsers] = useState<NearbyUser[]>([]);
 
   const [detectionCleanup, setDetectionCleanup] = useState<
     (() => void) | null
@@ -109,10 +73,13 @@ const RadarScreen = () => {
   const [notifiedMatches, setNotifiedMatches] = useState<string[]>([]);
 
   const [markerLocation, setMarkerLocation] = useState({
-    latitude: 41.9981,
-    longitude: 21.4254,
-    title: 'Skopje',
+    latitude: authUser?.location?.latitude ?? 41.9981,
+    longitude: authUser?.location?.longitude ?? 21.4254,
+    title: authUser?.city || 'Skopje',
   });
+
+  const [radarLoading, setRadarLoading] = useState(false);
+  const [radarError, setRadarError] = useState('');
 
   /*
    * Current user profile.
@@ -121,14 +88,14 @@ const RadarScreen = () => {
    * Authentication itself is handled by AuthContextV2.
    */
   const currentUserProfile: UserProfile = {
-    id: 'current-user',
-    name: 'You',
-    age: 28,
-    interests: ['fitness', 'travel', 'gaming', 'cooking'],
-    goals: ['relationship', 'networking'],
+    id: authUser?.id ?? 'current-user',
+    name: authUser?.name ?? 'You',
+    age: authUser?.age ?? 28,
+    interests: authUser?.interests ?? ['fitness', 'travel', 'gaming', 'cooking'],
+    goals: authUser?.goals ?? ['relationship', 'networking'],
     lastActive: new Date(),
-    latitude: 41.9981,
-    longitude: 21.4254,
+    latitude: markerLocation.latitude,
+    longitude: markerLocation.longitude,
   };
 
   /*
@@ -602,6 +569,54 @@ const RadarScreen = () => {
 
     return `${distance.toFixed(1)}km`;
   };
+
+  /*
+   * Load nearby users.
+   */
+  const loadNearbyUsers = useCallback(async () => {
+    if (!token) return;
+    setRadarLoading(true);
+    setRadarError('');
+    try {
+      let latitude = authUser?.location?.latitude;
+      let longitude = authUser?.location?.longitude;
+      try {
+        const point = await getDeviceLocation();
+        latitude = point.latitude;
+        longitude = point.longitude;
+        await updateLocation(point.latitude, point.longitude);
+        setMarkerLocation({ latitude: point.latitude, longitude: point.longitude, title: authUser?.city || 'My location' });
+      } catch (locationError) {
+        console.warn('Could not refresh device location:', locationError);
+      }
+      if (latitude == null || longitude == null) {
+        setRadarError('Set your location to find nearby users.');
+        setNearbyUsers([]);
+        return;
+      }
+      const result = await apiRequest<{users?:any[]}>(token, '/users/nearby');
+      setNearbyUsers((result.users ?? []).map((item:any) => ({
+        id:item.id,
+        name:item.name,
+        age:item.age,
+        distance:item.distance ?? 0,
+        latitude:item.location?.latitude,
+        longitude:item.location?.longitude,
+        interests:item.interests ?? [],
+        countries:[],
+        bio:item.bio ?? '',
+        city:item.city ?? '',
+        goals:item.goals ?? [],
+      })));
+    } catch (error:any) {
+      setRadarError(error?.message || 'Could not load nearby users.');
+      setNearbyUsers([]);
+    } finally {
+      setRadarLoading(false);
+    }
+  }, [token, updateLocation]);
+
+  useEffect(() => { loadNearbyUsers(); }, [loadNearbyUsers]);
 
   return (
     <View style={styles.container}>

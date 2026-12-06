@@ -60,6 +60,8 @@ type AuthContextType = {
     latitude: number,
     longitude: number
   ) => Promise<void>;
+  changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  deleteAccount: () => Promise<void>;
   updateProfile: (data: {
     name?: string;
     age?: number;
@@ -367,6 +369,29 @@ export const AuthProvider = ({
     }
   }, [token]);
 
+  const changePassword = async (currentPassword: string, newPassword: string) => {
+    if (!token) throw new Error('Not authenticated');
+    const res = await fetch(`${API_URL}/me/password`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword, newPassword }),
+    });
+    if (!res.ok) throw new Error(await getApiError(res));
+  };
+
+  const deleteAccount = async () => {
+    if (!token) throw new Error('Not authenticated');
+    const res = await fetch(`${API_URL}/me`, {
+      method: 'DELETE',
+      headers: { Authorization: `Bearer ${token}` },
+    });
+    if (!res.ok) throw new Error(await getApiError(res));
+    await AsyncStorage.removeItem('authToken');
+    setToken(null);
+    setUser(null);
+    (global as any).userToken = null;
+  };
+
   const updateProfile = async (data: {
     name?: string;
     age?: number;
@@ -402,6 +427,8 @@ export const AuthProvider = ({
     logout,
     loginWithGoogle,
     updateLocation,
+    changePassword,
+    deleteAccount,
     updateProfile,
   };
 

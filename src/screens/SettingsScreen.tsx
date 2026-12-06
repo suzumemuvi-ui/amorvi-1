@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
@@ -13,6 +13,8 @@ import {
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
 import { useAuth } from '../context/AuthContextV2';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useTheme } from '../context/ThemeContext';
 
 interface SettingsState {
   notificationsEnabled: boolean;
@@ -21,23 +23,65 @@ interface SettingsState {
 
 const SettingsScreen = ({ navigation }: { navigation?: any }) => {
   const { logout, user } = useAuth();
+  const { dark, toggleTheme } = useTheme();
+  const palette = dark
+    ? { bg: '#07131d', surface: '#10202d', text: '#f8f9fc', muted: '#b4bdc8', line: '#223342' }
+    : { bg: '#f5f6fa', surface: '#ffffff', text: '#17182a', muted: '#6d7287', line: '#e7e8ef' };
   const [settings, setSettings] = useState<SettingsState>({
     notificationsEnabled: true,
     newMessagesEnabled: true,
   });
 
+  useEffect(() => {
+    const loadSettings = async () => {
+      try {
+        const notifications = await AsyncStorage.getItem('notificationsEnabled');
+        const newMessages = await AsyncStorage.getItem('newMessagesEnabled');
+
+        if (notifications !== null) {
+          setSettings(prev => ({
+            ...prev,
+            notificationsEnabled: JSON.parse(notifications),
+          }));
+        }
+
+        if (newMessages !== null) {
+          setSettings(prev => ({
+            ...prev,
+            newMessagesEnabled: JSON.parse(newMessages),
+          }));
+        }
+      } catch (error) {
+        console.log('Error loading settings:', error);
+      }
+    };
+
+    loadSettings();
+  }, []);
+
+  useEffect(() => {
+    AsyncStorage.getItem('amorviSettings').then(value => {
+      if (!value) return;
+      try {
+        const saved = JSON.parse(value) as Partial<SettingsState>;
+        setSettings(current => ({ ...current, ...saved }));
+      } catch {}
+    });
+  }, []);
+
+  const saveSettings = (next: SettingsState) => {
+    setSettings(next);
+    AsyncStorage.setItem('amorviSettings', JSON.stringify(next)).catch(() => {});
+  };
+
   const handleToggleNotifications = () => {
-    setSettings(prev => ({
-      ...prev,
-      notificationsEnabled: !prev.notificationsEnabled,
-    }));
+    const next = { ...settings, notificationsEnabled: !settings.notificationsEnabled };
+    saveSettings(next);
   };
 
   const handleToggleMessages = () => {
-    setSettings(prev => ({
-      ...prev,
-      newMessagesEnabled: !prev.newMessagesEnabled,
-    }));
+    const next = { ...settings, newMessagesEnabled: !settings.newMessagesEnabled };
+    saveSettings(next);
   };
 
   const handleLogOut = () => {
@@ -56,325 +100,356 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
   };
 
   const handleSettingPress = (title: string) => {
-    Alert.alert(title, `${title} settings coming soon`);
+    Alert.alert(title, 'Preferences can be managed from the Amorvi settings options below.');
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="dark-content" backgroundColor="#FFF" />
+    <SafeAreaView style={[settingsUi.screen, { backgroundColor: palette.bg }]}>
+      <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={palette.bg} />
 
-      {/* Header */}
-      <View style={styles.header}>
-        <LinearGradient
-          colors={['#FFB6D9', '#FFD4E5']}
-          start={{ x: 0, y: 0 }}
-          end={{ x: 1, y: 1 }}
-          style={styles.headerGradient}
-        >
-          <View style={styles.headerContent}>
-            <Icon name="logo-amorvi" size={28} color="#FF6B9D" />
-            <Text style={styles.headerTitle}>Amorvi</Text>
-            <TouchableOpacity style={styles.starButton}>
-              <Icon name="star" size={24} color="#FFB347" />
-            </TouchableOpacity>
+      <LinearGradient
+        colors={dark ? ['#7A2A78', '#381F69', '#07131d'] : ['#F56FB3', '#A56ADF', '#EEEAFB']}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 1 }}
+        style={settingsUi.header}
+      >
+        <View style={settingsUi.headerTop}>
+          <TouchableOpacity
+            style={settingsUi.headerIconButton}
+            onPress={() => navigation?.goBack?.()}
+            accessibilityLabel="Go back"
+          >
+            <Icon name="chevron-back" size={24} color="#FFF" />
+          </TouchableOpacity>
+
+          <View style={settingsUi.headerTitleWrap}>
+            <Text style={settingsUi.headerTitle}>Settings</Text>
+            <Text style={settingsUi.headerSubtitle}>Personalize your Amorvi</Text>
           </View>
-        </LinearGradient>
-        <View style={styles.settingsLabel}>
-          <Text style={styles.settingsTitle}>Settings</Text>
+
+          <TouchableOpacity
+            style={[settingsUi.headerIconButton, settingsUi.themeButton]}
+            onPress={toggleTheme}
+            accessibilityLabel="Toggle theme"
+          >
+            <Icon name={dark ? 'sunny-outline' : 'moon-outline'} size={22} color="#FFF" />
+          </TouchableOpacity>
         </View>
+      </LinearGradient>
+
+      <View style={[settingsUi.profileCard, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+        <View style={settingsUi.profileInfo}>
+          <Icon name="person-circle" size={60} color={palette.muted} style={settingsUi.profileIcon} />
+          <View style={settingsUi.profileText}>
+            <Text style={[settingsUi.profileName, { color: palette.text }]}>Hello, {user?.name || 'User'}</Text>
+            <Text style={[settingsUi.profileEmail, { color: palette.muted }]}>{user?.email}</Text>
+          </View>
+        </View>
+
+        <TouchableOpacity
+          style={settingsUi.editProfileButton}
+          onPress={() => navigation?.navigate('EditProfile')}
+          activeOpacity={0.8}
+        >
+          <Icon name="create-outline" size={16} color="#C43B8C" />
+          <Text style={settingsUi.editProfileText}>Edit Profile</Text>
+        </TouchableOpacity>
       </View>
 
       <ScrollView
-        style={styles.scrollView}
+        style={settingsUi.scroll}
+        contentContainerStyle={settingsUi.scrollContent}
         showsVerticalScrollIndicator={false}
-        contentContainerStyle={styles.scrollContent}
       >
-        {/* Account Section */}
-        <View style={styles.section}>
-          <View style={styles.sectionContent}>
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => navigation?.navigate('Account')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="person-circle" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Account</Text>
-              </View>
-              <View style={styles.settingItemRight}>
-                <Text style={styles.settingItemValue}>{user?.email}</Text>
-                <Icon name="chevron-forward" size={20} color="#CCC" />
-              </View>
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* Settings Options */}
-        <View style={styles.section}>
-          <View style={styles.sectionContent}>
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Notifications')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="notifications" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Notifications</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Privacy & Safety')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="shield-checkmark" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Privacy & Safety</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Language')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="globe" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Language</Text>
-              </View>
-              <View style={styles.settingItemRight}>
-                <Text style={styles.settingItemValue}>English</Text>
-                <Icon name="chevron-forward" size={20} color="#CCC" />
-              </View>
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Help & Support')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="help-circle" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Help & Support</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Terms & Policies')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="document-text" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Terms & Policies</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-          </View>
-        </View>
-
-        {/* More Section */}
-        <View style={styles.moreSection}>
-          <Text style={styles.moreSectionTitle}>More</Text>
-          <View style={styles.sectionContent}>
-            <View style={styles.settingItem}>
-              <View style={styles.settingItemLeft}>
-                <Icon name="notifications" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Notifications</Text>
-              </View>
-              <Switch
-                value={settings.notificationsEnabled}
-                onValueChange={handleToggleNotifications}
-                trackColor={{ false: '#E8E8E8', true: '#81C784' }}
-                thumbColor="#FFF"
-              />
+        <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>PREFERENCES</Text>
+        <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+          <View style={settingsUi.settingRow}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#FFF0F7' }]}>
+              <Icon name="notifications" size={21} color="#EF3E93" />
             </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Notifications</Text>
+              <Text style={[settingsUi.settingDescription, { color: palette.muted }]}>Matches and activity alerts</Text>
+            </View>
+            <Switch
+              value={settings.notificationsEnabled}
+              onValueChange={handleToggleNotifications}
+              trackColor={{ false: '#D8DAE5', true: '#F06DA8' }}
+              thumbColor="#FFF"
+            />
+          </View>
 
-            <View style={styles.divider} />
+          <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
 
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('New messages')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="mail" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>New messages</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Likes & favorites')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="heart" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Likes & favorites</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
-
-            <View style={styles.divider} />
-
-            <TouchableOpacity
-              style={styles.settingItem}
-              onPress={() => handleSettingPress('Manage Preferences')}
-            >
-              <View style={styles.settingItemLeft}>
-                <Icon name="settings" size={24} color="#FF6B9D" />
-                <Text style={styles.settingItemTitle}>Manage Preferences</Text>
-              </View>
-              <Icon name="chevron-forward" size={20} color="#CCC" />
-            </TouchableOpacity>
+          <View style={settingsUi.settingRow}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#EEF2FF' }]}>
+              <Icon name="chatbubble" size={20} color="#7B73D9" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>New messages</Text>
+              <Text style={[settingsUi.settingDescription, { color: palette.muted }]}>Chat notification sounds</Text>
+            </View>
+            <Switch
+              value={settings.newMessagesEnabled}
+              onValueChange={handleToggleMessages}
+              trackColor={{ false: '#D8DAE5', true: '#F06DA8' }}
+              thumbColor="#FFF"
+            />
           </View>
         </View>
 
-        {/* Log Out Button */}
-        <TouchableOpacity
-          style={styles.logOutButton}
-          onPress={handleLogOut}
-        >
-          <Text style={styles.logOutButtonText}>Log Out</Text>
-        </TouchableOpacity>
+        <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>ACCOUNT & PRIVACY</Text>
+        <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+          <TouchableOpacity style={settingsUi.settingRow} onPress={() => navigation?.navigate('Account')}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#F4EDFF' }]}>
+              <Icon name="person-circle" size={21} color="#8E63D8" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Account</Text>
+              <Text numberOfLines={1} style={[settingsUi.settingDescription, { color: palette.muted }]}>{user?.email || 'Manage account'}</Text>
+            </View>
+            <Icon name="chevron-forward" size={19} color={palette.muted} />
+          </TouchableOpacity>
 
-        <View style={styles.bottomSpacing} />
+          <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
+
+          <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Privacy & Safety')}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#EAF8F4' }]}>
+              <Icon name="shield-checkmark" size={21} color="#43A88B" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Privacy & Safety</Text>
+              <Text style={[settingsUi.settingDescription, { color: palette.muted }]}>Control your profile visibility</Text>
+            </View>
+            <Icon name="chevron-forward" size={19} color={palette.muted} />
+          </TouchableOpacity>
+
+          <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
+
+          <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Language')}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#FFF4E8' }]}>
+              <Icon name="globe" size={21} color="#D89447" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Language</Text>
+              <Text style={[settingsUi.settingDescription, { color: palette.muted }]}>App language</Text>
+            </View>
+            <Text style={[settingsUi.valuePill, { color: palette.text, borderColor: palette.line }]}>English</Text>
+          </TouchableOpacity>
+        </View>
+
+        <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>SUPPORT</Text>
+        <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
+          <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Help & Support')}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#EAF4FF' }]}>
+              <Icon name="help-circle" size={21} color="#4D91D8" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Help & Support</Text>
+            </View>
+            <Icon name="chevron-forward" size={19} color={palette.muted} />
+          </TouchableOpacity>
+
+          <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
+
+          <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Terms & Policies')}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#F1F1F6' }]}>
+              <Icon name="document-text" size={21} color="#777A91" />
+            </View>
+            <View style={settingsUi.settingCopy}>
+              <Text style={[settingsUi.settingTitle, { color: palette.text }]}>Terms & Policies</Text>
+            </View>
+            <Icon name="chevron-forward" size={19} color={palette.muted} />
+          </TouchableOpacity>
+        </View>
+
+        <TouchableOpacity style={settingsUi.logoutButton} onPress={handleLogOut} activeOpacity={0.85}>
+          <LinearGradient
+            colors={['#F052A1', '#A858E8']}
+            start={{ x: 0, y: 0 }}
+            end={{ x: 1, y: 0 }}
+            style={settingsUi.logoutGradient}
+          >
+            <Icon name="log-out-outline" size={21} color="#FFF" />
+            <Text style={settingsUi.logoutText}>Log Out</Text>
+          </LinearGradient>
+        </TouchableOpacity>
       </ScrollView>
     </SafeAreaView>
   );
 };
 
-const styles = StyleSheet.create({
-  container: {
+const settingsUi = StyleSheet.create({
+  screen: {
     flex: 1,
-    backgroundColor: '#F8F8F8',
   },
   header: {
-    backgroundColor: '#FFF',
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8E8E8',
+    height: 118,
+    paddingTop: 12,
+    paddingHorizontal: 18,
+    borderBottomLeftRadius: 24,
+    borderBottomRightRadius: 24,
+    elevation: 3,
   },
-  headerGradient: {
-    paddingVertical: 12,
-    paddingHorizontal: 16,
-  },
-  headerContent: {
+  headerTop: {
+    height: 52,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'space-between',
+  },
+  headerIconButton: {
+    width: 42,
+    height: 42,
+    borderRadius: 21,
+    backgroundColor: 'rgba(255,255,255,0.16)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  themeButton: {
+    marginRight: 28,
+  },
+  headerTitleWrap: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   headerTitle: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#FF6B9D',
-    marginLeft: 8,
-    flex: 1,
+    fontSize: 24,
+    lineHeight: 28,
+    fontWeight: '800',
+    color: '#FFF',
   },
-  starButton: {
-    padding: 8,
+  headerSubtitle: {
+    marginTop: 1,
+    fontSize: 12,
+    color: 'rgba(255,255,255,0.82)',
   },
-  settingsLabel: {
-    paddingHorizontal: 16,
-    paddingVertical: 12,
-  },
-  settingsTitle: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#000',
-  },
-  scrollView: {
-    flex: 1,
-  },
-  scrollContent: {
-    paddingHorizontal: 16,
-    paddingVertical: 16,
-    paddingBottom: 80,
-  },
-  section: {
-    marginBottom: 16,
-  },
-  moreSection: {
-    marginBottom: 24,
-    marginTop: 8,
-  },
-  moreSectionTitle: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: '#999',
-    marginBottom: 12,
-    marginLeft: 4,
-  },
-  sectionContent: {
-    backgroundColor: '#FFF',
-    borderRadius: 12,
+  profileCard: {
+    borderRadius: 18,
     overflow: 'hidden',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
+    marginTop: 14,
+    marginBottom: 18,
+    marginHorizontal: 16,
+    borderWidth: 1,
     elevation: 2,
   },
-  settingItem: {
+  profileInfo: {
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingTop: 14,
   },
-  settingItemLeft: {
+  profileIcon: {
+    marginRight: 14,
+  },
+  profileText: {
+    flex: 1,
+  },
+  profileName: {
+    fontSize: 17,
+    fontWeight: '800',
+  },
+  profileEmail: {
+    fontSize: 13,
+    marginTop: 3,
+  },
+  editProfileButton: {
+    backgroundColor: '#FFF0F7',
+    height: 34,
     flexDirection: 'row',
     alignItems: 'center',
-    flex: 1,
-    gap: 12,
+    gap: 6,
+    paddingHorizontal: 12,
+    borderRadius: 17,
+    alignSelf: 'flex-start',
+    marginLeft: 90,
+    marginBottom: 14,
   },
-  settingItemTitle: {
+  editProfileText: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#C43B8C',
+  },
+  scroll: {
+    flex: 1,
+    paddingTop: 10,
+  },
+  scrollContent: {
+    flexGrow: 1,
+    paddingHorizontal: 16,
+    paddingBottom: 110,
+  },
+  sectionTitle: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#000',
+    marginBottom: 8,
   },
-  settingItemRight: {
+  card: {
+    borderRadius: 16,
+    overflow: 'hidden',
+    marginBottom: 16,
+    borderWidth: 1,
+  },
+  settingRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    justifyContent: 'space-between',
+    paddingVertical: 12,
+    paddingHorizontal: 16,
   },
-  settingItemValue: {
-    fontSize: 14,
-    color: '#999',
+  iconBubble: {
+    width: 40,
+    height: 40,
+    borderRadius: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginRight: 12,
+  },
+  settingCopy: {
+    flex: 1,
+  },
+  settingTitle: {
+    fontSize: 15,
+    fontWeight: '500',
+  },
+  settingDescription: {
+    fontSize: 13,
+    color: '#A0A0A0',
   },
   divider: {
     height: 1,
     backgroundColor: '#E8E8E8',
     marginHorizontal: 16,
   },
-  logOutButton: {
-    alignSelf: 'center',
-    backgroundColor: '#FFF',
+  valuePill: {
     borderRadius: 12,
-    paddingHorizontal: 24,
-    paddingVertical: 12,
-    marginVertical: 24,
+    paddingVertical: 4,
+    paddingHorizontal: 8,
     borderWidth: 1,
-    borderColor: '#E8E8E8',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    borderColor: '#E0E0E0',
+    fontSize: 13,
+    fontWeight: '500',
+    alignSelf: 'flex-start',
   },
-  logOutButtonText: {
+  logoutButton: {
+    marginTop: 12,
+    marginBottom: 16,
+    borderRadius: 16,
+    overflow: 'visible',
+  },
+  logoutGradient: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 52,
+    paddingHorizontal: 20,
+    borderRadius: 16,
+  },
+  logoutText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#FF6B9D',
-  },
-  bottomSpacing: {
-    height: 40,
+    lineHeight: 20,
+    color: '#FFF',
+    marginLeft: 8,
   },
 });
 

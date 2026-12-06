@@ -12,11 +12,47 @@ import {
   Modal,
   TextInput,
   Animated,
-  Easing,
+  Platform,
 } from 'react-native';
+import LinearGradient from 'react-native-linear-gradient';
 import Icon from 'react-native-vector-icons/Ionicons';
 import { addInterestedProfile } from '../data/amorviRelationshipState';
 import { FeedPost, User } from '../types';
+
+interface StoryItem {
+  id: string;
+  author: string;
+  avatar: string;
+  imageUrl: string;
+  caption: string;
+  createdAt: number;
+  isOwn?: boolean;
+}
+
+const SAMPLE_STORY_IMAGES = [
+  'https://picsum.photos/800/1200?random=401',
+  'https://picsum.photos/800/1200?random=402',
+  'https://picsum.photos/800/1200?random=403',
+];
+
+const initialStories: StoryItem[] = [
+  {
+    id: 'story-1',
+    author: 'Emily',
+    avatar: 'https://picsum.photos/200/200?random=101',
+    imageUrl: 'https://picsum.photos/800/1200?random=101',
+    caption: 'Golden hour coffee run ✨',
+    createdAt: Date.now() - 1000 * 60 * 45,
+  },
+  {
+    id: 'story-2',
+    author: 'Noah',
+    avatar: 'https://picsum.photos/200/200?random=202',
+    imageUrl: 'https://picsum.photos/800/1200?random=202',
+    caption: 'Trail views today',
+    createdAt: Date.now() - 1000 * 60 * 120,
+  },
+];
 
 const homeFeedSeed: FeedPost[] = [
   {
@@ -80,10 +116,45 @@ const homeFeedSeed: FeedPost[] = [
 
 const HomeScreen = ({ navigation }: { navigation?: any }) => {
   const [posts, setPosts] = useState<FeedPost[]>(homeFeedSeed);
+  const [stories, setStories] = useState<StoryItem[]>(initialStories);
+  const [showAddStoryModal, setShowAddStoryModal] = useState(false);
+  const [storyMediaUrl, setStoryMediaUrl] = useState(SAMPLE_STORY_IMAGES[0]);
+  const [storyCaption, setStoryCaption] = useState('');
+  const [viewingStory, setViewingStory] = useState<StoryItem | null>(null);
+
   const [activeCommentPostId, setActiveCommentPostId] = useState<string | null>(null);
   const [commentDraft, setCommentDraft] = useState('');
   const likeAnimations = useRef<{ [key: string]: Animated.Value }>({});
   const commentModalScale = useRef(new Animated.Value(0)).current;
+
+  const openAddStory = () => {
+    setStoryMediaUrl(SAMPLE_STORY_IMAGES[0]);
+    setStoryCaption('');
+    setShowAddStoryModal(true);
+  };
+
+  const handlePublishStory = () => {
+    const trimmedUrl = storyMediaUrl.trim();
+    if (!trimmedUrl) {
+      Alert.alert('Missing Photo', 'Please enter or select a photo URL for your story.');
+      return;
+    }
+
+    const newStory: StoryItem = {
+      id: `story-${Date.now()}`,
+      author: 'You',
+      avatar: trimmedUrl,
+      imageUrl: trimmedUrl,
+      caption: storyCaption.trim() || 'Shared a moment ✨',
+      createdAt: Date.now(),
+      isOwn: true,
+    };
+
+    setStories(prev => [newStory, ...prev]);
+    setShowAddStoryModal(false);
+    setStoryCaption('');
+    Alert.alert('Story Posted', 'Your story is now live for 24 hours!');
+  };
 
   const handleLike = (postId: string) => {
     if (!likeAnimations.current[postId]) {
@@ -180,134 +251,294 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
   };
 
   return (
-    <SafeAreaView style={styles.container}>
-      <StatusBar barStyle="light-content" />
+    <LinearGradient
+      colors={['#2E103C', '#180B28', '#220E36']}
+      start={{ x: 0, y: 0 }}
+      end={{ x: 1, y: 1 }}
+      style={styles.gradientBackground}
+    >
+      <SafeAreaView style={styles.container}>
+        <StatusBar barStyle="light-content" translucent backgroundColor="transparent" />
 
-      <View style={styles.header}>
-        <View>
-          <Text style={styles.headerLabel}>Nearby</Text>
-          <Text style={styles.headerTitle}>Discover</Text>
-        </View>
-        <View style={styles.headerActions}>
-          <View style={styles.headerBadge}>
-            <Icon name="add" size={20} color="#FFF" />
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.headerLabel}>Amorvi</Text>
+            <Text style={styles.headerTitle}>Discover</Text>
           </View>
-          <TouchableOpacity
-            style={styles.notificationButton}
-            onPress={() => navigation?.navigate('Notifications')}
-            activeOpacity={0.85}
-          >
-            <Icon name="notifications" size={20} color="#FFF" />
-            <View style={styles.notificationDot}>
-              <Text style={styles.notificationDotText}>8</Text>
-            </View>
-          </TouchableOpacity>
+          <View style={styles.headerActions}>
+            <TouchableOpacity
+              style={styles.headerBadge}
+              onPress={openAddStory}
+              activeOpacity={0.8}
+              accessibilityLabel="Add story"
+            >
+              <Icon name="add" size={22} color="#FFF" />
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={styles.notificationButton}
+              onPress={() => navigation?.navigate('Notifications')}
+              activeOpacity={0.85}
+            >
+              <Icon name="notifications" size={20} color="#FFF" />
+              <View style={styles.notificationDot}>
+                <Text style={styles.notificationDotText}>8</Text>
+              </View>
+            </TouchableOpacity>
+          </View>
         </View>
-      </View>
 
-      <ScrollView contentContainerStyle={styles.feedContent} showsVerticalScrollIndicator={false}>
-        {posts.map(post => (
-          <View key={post.id} style={styles.postCard}>
-            <View style={styles.postHeader}>
-              <Image source={{ uri: post.user.images[0] }} style={styles.avatar} />
+        <ScrollView contentContainerStyle={styles.feedContent} showsVerticalScrollIndicator={false}>
+          {/* Stories Strip */}
+          <View style={styles.storiesSection}>
+            <View style={styles.storiesHeaderRow}>
+              <Text style={styles.storiesHeading}>Stories</Text>
+              <View style={styles.expiryPill}>
+                <Icon name="time-outline" size={13} color="rgba(255,255,255,0.8)" />
+                <Text style={styles.expiryPillText}>Expires after 24 hours</Text>
+              </View>
+            </View>
 
-              <View style={styles.userMeta}>
-                <Text style={styles.userName}>
-                  {post.user.name}, {post.user.age}
-                </Text>
-                <Text style={styles.userDistance}>{post.user.city ?? 'Nearby'} • {post.user.distance ?? 1.4} km</Text>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={styles.storiesRow}
+            >
+              <TouchableOpacity style={styles.storyItem} onPress={openAddStory} activeOpacity={0.8}>
+                <LinearGradient
+                  colors={['#FF7EB9', '#FF2E93']}
+                  style={styles.addStoryCircle}
+                >
+                  <Icon name="add" size={28} color="#FFF" />
+                </LinearGradient>
+                <Text style={styles.storyLabel} numberOfLines={1}>Your Story</Text>
+              </TouchableOpacity>
+
+              {stories.map(item => (
+                <TouchableOpacity
+                  key={item.id}
+                  style={styles.storyItem}
+                  onPress={() => setViewingStory(item)}
+                  activeOpacity={0.85}
+                >
+                  <LinearGradient
+                    colors={['#FF2E93', '#8B5CF6']}
+                    style={styles.storyRing}
+                  >
+                    <Image source={{ uri: item.avatar }} style={styles.storyAvatar} />
+                  </LinearGradient>
+                  <Text style={styles.storyLabel} numberOfLines={1}>
+                    {item.author}
+                  </Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
+          </View>
+
+          {/* Feed Posts */}
+          {posts.map(post => (
+            <View key={post.id} style={styles.postCard}>
+              <View style={styles.postHeader}>
+                <Image source={{ uri: post.user.images[0] }} style={styles.avatar} />
+
+                <View style={styles.userMeta}>
+                  <Text style={styles.userName}>
+                    {post.user.name}, {post.user.age}
+                  </Text>
+                  <Text style={styles.userDistance}>
+                    {post.user.city ?? 'Nearby'} • {post.user.distance ?? 1.4} km
+                  </Text>
+                </View>
+
+                <TouchableOpacity style={styles.interestedButton} onPress={() => handleInterested(post.user)}>
+                  <Text style={styles.interestedButtonText}>💗 Interested</Text>
+                </TouchableOpacity>
               </View>
 
-              <TouchableOpacity style={styles.interestedButton} onPress={() => handleInterested(post.user)}>
-                <Text style={styles.interestedButtonText}>💗 Interested</Text>
-              </TouchableOpacity>
+              <Text style={styles.postText}>{post.text}</Text>
+
+              <Image source={{ uri: post.mediaUrl }} style={styles.media} resizeMode="cover" />
+
+              <View style={styles.actionRow}>
+                <TouchableOpacity style={styles.actionButton} onPress={() => handleLike(post.id)}>
+                  <Animated.View
+                    style={{
+                      transform: [{ scale: likeAnimations.current[post.id] || new Animated.Value(1) }],
+                    }}
+                  >
+                    <Icon
+                      name={post.likedByCurrentUser ? 'heart' : 'heart-outline'}
+                      size={22}
+                      color={post.likedByCurrentUser ? '#FF4D8D' : '#fff'}
+                    />
+                  </Animated.View>
+                  <Text style={styles.actionText}>{post.likes}</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.actionButton} onPress={() => handleComment(post)}>
+                  <Icon name="chatbubble-outline" size={20} color="#fff" />
+                  <Text style={styles.actionText}>{post.comments.length}</Text>
+                </TouchableOpacity>
+              </View>
+
+              <View style={styles.commentBox}>
+                <Text style={styles.commentAuthor}>{post.comments[0]?.author ?? 'Amorvi'}:</Text>
+                <Text style={styles.commentText}> {post.comments[0]?.text ?? 'Looks amazing.'}</Text>
+              </View>
             </View>
+          ))}
+        </ScrollView>
 
-            <Text style={styles.postText}>{post.text}</Text>
-
-            <Image source={{ uri: post.mediaUrl }} style={styles.media} resizeMode="cover" />
-
-            <View style={styles.actionRow}>
-              <TouchableOpacity style={styles.actionButton} onPress={() => handleLike(post.id)}>
-                <Animated.View
-                  style={{
-                    transform: [{ scale: likeAnimations.current[post.id] || new Animated.Value(1) }],
-                  }}
-                >
-                  <Icon
-                    name={post.likedByCurrentUser ? 'heart' : 'heart-outline'}
-                    size={22}
-                    color={post.likedByCurrentUser ? '#FF4D8D' : '#fff'}
-                  />
-                </Animated.View>
-                <Text style={styles.actionText}>{post.likes}</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.actionButton} onPress={() => handleComment(post)}>
-                <Icon name="chatbubble-outline" size={20} color="#fff" />
-                <Text style={styles.actionText}>{post.comments.length}</Text>
-              </TouchableOpacity>
-            </View>
-
-            <View style={styles.commentBox}>
-              <Text style={styles.commentAuthor}>{post.comments[0]?.author ?? 'Amorvi'}:</Text>
-              <Text style={styles.commentText}> {post.comments[0]?.text ?? 'Looks amazing.'}</Text>
-            </View>
-          </View>
-        ))}
-      </ScrollView>
-
-      {activeCommentPostId && (
+        {/* Add Story Modal */}
         <Modal
-          animationType="fade"
+          visible={showAddStoryModal}
+          animationType="slide"
           transparent={true}
-          visible={!!activeCommentPostId}
-          onRequestClose={() => setActiveCommentPostId(null)}
+          onRequestClose={() => setShowAddStoryModal(false)}
         >
-          <View style={styles.modalContainer}>
-            <Animated.View
-              style={[
-                styles.modalContent,
-                {
-                  transform: [{ scale: commentModalScale }],
-                  opacity: commentModalScale,
-                },
-              ]}
-            >
-              <Text style={styles.modalTitle}>Leave a Comment</Text>
+          <View style={styles.storyModalBackdrop}>
+            <View style={styles.storyModalCard}>
+              <View style={styles.storyModalHeader}>
+                <Text style={styles.modalTitle}>Create a Story</Text>
+                <TouchableOpacity onPress={() => setShowAddStoryModal(false)}>
+                  <Icon name="close" size={24} color="#FFF" />
+                </TouchableOpacity>
+              </View>
 
+              <Text style={styles.fieldLabel}>Quick Pick Photo</Text>
+              <View style={styles.presetRow}>
+                {SAMPLE_STORY_IMAGES.map((imgUrl, idx) => {
+                  const selected = storyMediaUrl === imgUrl;
+                  return (
+                    <TouchableOpacity
+                      key={imgUrl}
+                      onPress={() => setStoryMediaUrl(imgUrl)}
+                      style={[styles.presetThumbWrap, selected && styles.presetThumbSelected]}
+                    >
+                      <Image source={{ uri: imgUrl }} style={styles.presetThumb} />
+                      <Text style={styles.presetLabel}>#{idx + 1}</Text>
+                    </TouchableOpacity>
+                  );
+                })}
+              </View>
+
+              <Text style={styles.fieldLabel}>Photo URL</Text>
               <TextInput
-                style={styles.commentInput}
-                placeholder="Write a comment..."
-                placeholderTextColor="#999"
-                value={commentDraft}
-                onChangeText={setCommentDraft}
-                multiline
+                style={styles.storyInput}
+                placeholder="https://..."
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                value={storyMediaUrl}
+                onChangeText={setStoryMediaUrl}
+                autoCapitalize="none"
               />
 
-              <TouchableOpacity style={styles.submitButton} onPress={submitComment}>
-                <Text style={styles.submitButtonText}>Post Comment</Text>
-              </TouchableOpacity>
+              <Text style={styles.fieldLabel}>Caption</Text>
+              <TextInput
+                style={styles.storyInput}
+                placeholder="What's on your mind?"
+                placeholderTextColor="rgba(255,255,255,0.4)"
+                value={storyCaption}
+                onChangeText={setStoryCaption}
+                maxLength={120}
+              />
 
-              <TouchableOpacity style={styles.closeButton} onPress={() => setActiveCommentPostId(null)}>
-                <Text style={styles.closeButtonText}>Close</Text>
+              <TouchableOpacity onPress={handlePublishStory} activeOpacity={0.85}>
+                <LinearGradient
+                  colors={['#FF2E93', '#8B5CF6']}
+                  start={{ x: 0, y: 0 }}
+                  end={{ x: 1, y: 0 }}
+                  style={styles.submitButton}
+                >
+                  <Text style={styles.submitButtonText}>Share Story</Text>
+                </LinearGradient>
               </TouchableOpacity>
-            </Animated.View>
+            </View>
           </View>
         </Modal>
-      )}
-    </SafeAreaView>
+
+        {/* Story Viewer Modal */}
+        <Modal
+          visible={!!viewingStory}
+          animationType="fade"
+          transparent={true}
+          onRequestClose={() => setViewingStory(null)}
+        >
+          <View style={styles.viewerBackdrop}>
+            {viewingStory && (
+              <View style={styles.viewerContainer}>
+                <Image source={{ uri: viewingStory.imageUrl }} style={styles.viewerImage} resizeMode="cover" />
+                <View style={styles.viewerTopBar}>
+                  <View style={styles.viewerAuthorRow}>
+                    <Image source={{ uri: viewingStory.avatar }} style={styles.viewerAvatar} />
+                    <Text style={styles.viewerAuthor}>{viewingStory.author}</Text>
+                  </View>
+                  <TouchableOpacity onPress={() => setViewingStory(null)} style={styles.viewerCloseBtn}>
+                    <Icon name="close" size={24} color="#FFF" />
+                  </TouchableOpacity>
+                </View>
+                <View style={styles.viewerCaptionBox}>
+                  <Text style={styles.viewerCaption}>{viewingStory.caption}</Text>
+                </View>
+              </View>
+            )}
+          </View>
+        </Modal>
+
+        {/* Comment Modal */}
+        {activeCommentPostId && (
+          <Modal
+            animationType="fade"
+            transparent={true}
+            visible={!!activeCommentPostId}
+            onRequestClose={() => setActiveCommentPostId(null)}
+          >
+            <View style={styles.modalContainer}>
+              <Animated.View
+                style={[
+                  styles.modalContent,
+                  {
+                    transform: [{ scale: commentModalScale }],
+                    opacity: commentModalScale,
+                  },
+                ]}
+              >
+                <Text style={styles.modalTitle}>Leave a Comment</Text>
+
+                <TextInput
+                  style={styles.commentInput}
+                  placeholder="Write a comment..."
+                  placeholderTextColor="#999"
+                  value={commentDraft}
+                  onChangeText={setCommentDraft}
+                  multiline
+                />
+
+                <TouchableOpacity style={styles.submitButton} onPress={submitComment}>
+                  <Text style={styles.submitButtonText}>Post Comment</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity style={styles.closeButton} onPress={() => setActiveCommentPostId(null)}>
+                  <Text style={styles.closeButtonText}>Close</Text>
+                </TouchableOpacity>
+              </Animated.View>
+            </View>
+          </Modal>
+        )}
+      </SafeAreaView>
+    </LinearGradient>
   );
 };
 
 const styles = StyleSheet.create({
+  gradientBackground: {
+    flex: 1,
+  },
   container: {
     flex: 1,
-    backgroundColor: '#0E0E12',
+    paddingTop: Platform.OS === 'android' ? StatusBar.currentHeight : 0,
   },
   header: {
-    paddingTop: StatusBar.currentHeight,
-    paddingBottom: 16,
+    paddingTop: 12,
+    paddingBottom: 14,
     paddingHorizontal: 20,
     flexDirection: 'row',
     justifyContent: 'space-between',
@@ -315,17 +546,17 @@ const styles = StyleSheet.create({
   },
   headerLabel: {
     color: '#FF9DBF',
-    fontSize: 14,
-    fontWeight: '500',
+    fontSize: 13,
+    fontWeight: '600',
   },
   headerTitle: {
     color: '#fff',
-    fontSize: 22,
-    fontWeight: '700',
+    fontSize: 24,
+    fontWeight: '800',
   },
   headerBadge: {
-    backgroundColor: 'rgba(255, 255, 255, 0.1)',
-    borderRadius: 12,
+    backgroundColor: 'rgba(255, 46, 147, 0.25)',
+    borderRadius: 14,
     width: 40,
     height: 40,
     alignItems: 'center',
@@ -341,12 +572,12 @@ const styles = StyleSheet.create({
   notificationButton: {
     width: 40,
     height: 40,
-    borderRadius: 12,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: 'rgba(255,255,255,0.08)',
     borderWidth: 1,
-    borderColor: 'rgba(255,47,125,0.6)',
+    borderColor: 'rgba(255,255,255,0.18)',
   },
   notificationDot: {
     position: 'absolute',
@@ -364,22 +595,89 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: '900',
   },
+  storiesSection: {
+    marginBottom: 18,
+  },
+  storiesHeaderRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: 20,
+    marginBottom: 12,
+  },
+  storiesHeading: {
+    color: '#FFF',
+    fontSize: 18,
+    fontWeight: '700',
+  },
+  expiryPill: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    paddingHorizontal: 10,
+    paddingVertical: 5,
+    borderRadius: 999,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+  },
+  expiryPillText: {
+    color: 'rgba(255, 255, 255, 0.82)',
+    fontSize: 11,
+    fontWeight: '600',
+  },
+  storiesRow: {
+    paddingHorizontal: 20,
+    gap: 14,
+  },
+  storyItem: {
+    alignItems: 'center',
+    width: 72,
+  },
+  addStoryCircle: {
+    width: 64,
+    height: 64,
+    borderRadius: 32,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+    shadowColor: '#FF2E93',
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.4,
+    shadowRadius: 8,
+  },
+  storyRing: {
+    width: 66,
+    height: 66,
+    borderRadius: 33,
+    padding: 2.5,
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 6,
+  },
+  storyAvatar: {
+    width: '100%',
+    height: '100%',
+    borderRadius: 31,
+    borderWidth: 2,
+    borderColor: '#180B28',
+  },
+  storyLabel: {
+    color: '#FFF',
+    fontSize: 12,
+    fontWeight: '600',
+  },
   feedContent: {
-    paddingBottom: 80,
+    paddingBottom: 96,
   },
   postCard: {
-    backgroundColor: 'rgba(255, 255, 255, 0.05)',
-    borderRadius: 18,
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
     padding: 16,
     marginHorizontal: 20,
     marginBottom: 20,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 8,
   },
   postHeader: {
     flexDirection: 'row',
@@ -402,7 +700,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   userDistance: {
-    color: '#cfcfcf',
+    color: 'rgba(255,255,255,0.65)',
     fontSize: 12,
     marginTop: 2,
   },
@@ -410,9 +708,9 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 99, 162, 0.15)',
+    backgroundColor: 'rgba(255, 99, 162, 0.18)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 117, 177, 0.4)',
+    borderColor: 'rgba(255, 117, 177, 0.45)',
   },
   interestedButtonText: {
     color: '#FF9DBF',
@@ -451,7 +749,7 @@ const styles = StyleSheet.create({
   commentBox: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: 'rgba(255,255,255,0.03)',
+    backgroundColor: 'rgba(255,255,255,0.05)',
     borderRadius: 12,
     paddingHorizontal: 12,
     paddingVertical: 8,
@@ -465,6 +763,129 @@ const styles = StyleSheet.create({
     color: '#efefef',
     fontSize: 12,
     flexShrink: 1,
+  },
+  storyModalBackdrop: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    backgroundColor: 'rgba(0, 0, 0, 0.72)',
+  },
+  storyModalCard: {
+    backgroundColor: '#210D35',
+    borderTopLeftRadius: 24,
+    borderTopRightRadius: 24,
+    borderTopWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.18)',
+    padding: 20,
+    paddingBottom: 32,
+  },
+  storyModalHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 16,
+  },
+  fieldLabel: {
+    color: 'rgba(255, 255, 255, 0.8)',
+    fontSize: 13,
+    fontWeight: '600',
+    marginBottom: 8,
+  },
+  presetRow: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  presetThumbWrap: {
+    width: 68,
+    height: 86,
+    borderRadius: 14,
+    overflow: 'hidden',
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  presetThumbSelected: {
+    borderColor: '#FF2E93',
+  },
+  presetThumb: {
+    width: '100%',
+    height: '100%',
+  },
+  presetLabel: {
+    position: 'absolute',
+    bottom: 4,
+    right: 6,
+    color: '#FFF',
+    fontSize: 11,
+    fontWeight: '700',
+  },
+  storyInput: {
+    backgroundColor: 'rgba(255, 255, 255, 0.08)',
+    borderRadius: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255, 255, 255, 0.16)',
+    paddingHorizontal: 14,
+    paddingVertical: 12,
+    color: '#FFF',
+    fontSize: 14,
+    marginBottom: 14,
+  },
+  viewerBackdrop: {
+    flex: 1,
+    backgroundColor: '#090311',
+  },
+  viewerContainer: {
+    flex: 1,
+    justifyContent: 'space-between',
+  },
+  viewerImage: {
+    ...StyleSheet.absoluteFillObject,
+  },
+  viewerTopBar: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingTop: 54,
+    paddingHorizontal: 18,
+  },
+  viewerAuthorRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    paddingHorizontal: 12,
+    paddingVertical: 6,
+    borderRadius: 20,
+  },
+  viewerAvatar: {
+    width: 30,
+    height: 30,
+    borderRadius: 15,
+  },
+  viewerAuthor: {
+    color: '#FFF',
+    fontWeight: '700',
+    fontSize: 14,
+  },
+  viewerCloseBtn: {
+    width: 38,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: 'rgba(0,0,0,0.45)',
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  viewerCaptionBox: {
+    margin: 20,
+    marginBottom: 36,
+    padding: 16,
+    borderRadius: 16,
+    backgroundColor: 'rgba(0,0,0,0.55)',
+  },
+  viewerCaption: {
+    color: '#FFF',
+    fontSize: 15,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   modalContainer: {
     flex: 1,
@@ -483,7 +904,6 @@ const styles = StyleSheet.create({
     color: '#fff',
     fontSize: 18,
     fontWeight: '700',
-    marginBottom: 16,
   },
   commentInput: {
     width: '100%',
@@ -497,8 +917,8 @@ const styles = StyleSheet.create({
   },
   submitButton: {
     width: '100%',
-    paddingVertical: 12,
-    borderRadius: 12,
+    paddingVertical: 13,
+    borderRadius: 14,
     backgroundColor: '#FF4D8D',
     alignItems: 'center',
     marginBottom: 12,
