@@ -47,7 +47,7 @@ const emitNotification = (userId: string, notification: Record<string, unknown>)
 };
 
 const persistNotification = (database: Awaited<ReturnType<typeof readDatabase>>, userId: string, notification: Record<string, unknown>) => {
-  database.notifications.push({
+  const saved = {
     id: createId(),
     userId,
     type: String(notification.type ?? 'general'),
@@ -56,12 +56,14 @@ const persistNotification = (database: Awaited<ReturnType<typeof readDatabase>>,
     data: notification.data as Record<string, unknown> | undefined,
     read: false,
     createdAt: new Date().toISOString(),
-  });
+  };
+  database.notifications.push(saved);
   const userNotifications = database.notifications.filter(item => item.userId === userId);
   if (userNotifications.length > 500) {
     const remove = new Set(userNotifications.sort((a, b) => a.createdAt.localeCompare(b.createdAt)).slice(0, userNotifications.length - 500).map(item => item.id));
     database.notifications = database.notifications.filter(item => !remove.has(item.id));
   }
+  return saved;
 };
 
 io.use((socket: SocketWithUser, next: (err?: Error) => void) => {
@@ -155,11 +157,11 @@ io.on('connection', (socket: SocketWithUser) => {
       body: `${sender.name} sent you a message`,
       data: { senderId: userId, receiverId },
     };
-    persistNotification(database, receiverId, notification);
+    const savedNotification = persistNotification(database, receiverId, notification);
     await writeDatabase(database);
 
     io.to(receiverId).emit('message_received', { message });
-    emitNotification(receiverId, notification);
+    emitNotification(receiverId, savedNotification);
     socket.emit('message_sent', { message });
   });
 
@@ -179,9 +181,9 @@ io.on('connection', (socket: SocketWithUser) => {
     };
     const database = await readDatabase();
     if (!database.users.some(user => user.id === targetUserId)) return;
-    persistNotification(database, targetUserId, notification);
+    const savedNotification = persistNotification(database, targetUserId, notification);
     await writeDatabase(database);
-    emitNotification(targetUserId, notification);
+    emitNotification(targetUserId, savedNotification);
   });
 
   socket.on('disconnect', () => {
@@ -519,6 +521,42 @@ app.patch('/me/password', authenticate, async (req: AuthRequest, res, next) => {
   }
 });
 
+app.patch('/me/email', authenticate, async (req: AuthRequest, res, next) => {
+  try {
+    const body = z.object({
+      currentPassword: z.string().min(1),
+      newEmail: z.string().trim().email().max(254),
+    }).parse(req.body);
+    const database = await readDatabase();
+    const user = database.users.find(candidate => candidate.id === req.user!.id);
+    if (!user) {
+      res.status(404).json({ error: 'User not found' });
+      return;
+    }
+    if (!user.passwordHash || !verifyPassword(body.currentPassword, user.passwordHash)) {
+      res.status(401).json({ error: 'Current password is incorrect or unavailable for this account' });
+      return;
+    }
+
+    const newEmail = body.newEmail.toLowerCase();
+    if (newEmail === user.email.toLowerCase()) {
+      res.status(400).json({ error: 'This is already your email address' });
+      return;
+    }
+    if (database.users.some(candidate => candidate.id !== user.id && candidate.email.toLowerCase() === newEmail)) {
+      res.status(409).json({ error: 'Email is already registered' });
+      return;
+    }
+
+    user.email = newEmail;
+    user.updatedAt = new Date().toISOString();
+    await writeDatabase(database);
+    res.json({ user: publicUser(user) });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.delete('/me', authenticate, async (req: AuthRequest, res) => {
   const userId = req.user!.id;
   const database = await readDatabase();
@@ -594,11 +632,12 @@ app.delete('/stories/:storyId', authenticate, async (req: AuthRequest, res) => {
 
 app.get('/notifications', authenticate, async (req: AuthRequest, res) => {
   const database = await readDatabase();
-  const notifications = database.notifications
-    .filter(item => item.userId === req.user!.id)
+  const userNotifications = database.notifications
+    .filter(item => item.userId === req.user!.id);
+  const notifications = userNotifications
     .sort((a, b) => b.createdAt.localeCompare(a.createdAt))
     .slice(0, 100);
-  res.json({ notifications, unread: notifications.filter(item => !item.read).length });
+  res.json({ notifications, unread: userNotifications.filter(item => !item.read).length });
 });
 
 app.patch('/notifications/read-all', authenticate, async (req: AuthRequest, res) => {
@@ -815,11 +854,11 @@ app.post('/messages', authenticate, async (req: AuthRequest, res, next) => {
       body: `${database.users.find(candidate => candidate.id === req.user!.id)?.name ?? 'Someone'} sent you a message`,
       data: { senderId: req.user!.id, receiverId: receiver.id },
     };
-    persistNotification(database, receiver.id, notification);
+    const savedNotification = persistNotification(database, receiver.id, notification);
     await writeDatabase(database);
 
     io.to(receiver.id).emit('message_received', { message });
-    emitNotification(receiver.id, notification);
+    emitNotification(receiver.id, savedNotification);
 
     res.status(201).json({ message });
   } catch (error) {
@@ -882,6 +921,25 @@ app.post('/posts/:postId/comments', authenticate, async (req: AuthRequest, res, 
   } catch (error) { next(error); }
 });
 
+app.patch('/posts/:postId/comments/:commentId', authenticate, async (req: AuthRequest, res, next) => {
+  try {
+    const body = z.object({ content: z.string().trim().min(1).max(500) }).parse(req.body);
+    const database = await readDatabase();
+    const postId = Array.isArray(req.params.postId) ? req.params.postId[0] : req.params.postId;
+    const commentId = Array.isArray(req.params.commentId) ? req.params.commentId[0] : req.params.commentId;
+    const comment = database.postComments.find(item => item.id === commentId && item.postId === postId);
+    if (!comment) return res.status(404).json({ error: 'Comment not found' });
+    if (comment.userId !== req.user!.id) return res.status(403).json({ error: 'You can edit only your own comments' });
+
+    comment.content = body.content;
+    await writeDatabase(database);
+    const user = database.users.find(item => item.id === comment.userId);
+    res.json({ comment: { ...comment, ...(user ? { user: publicUser(user) } : {}) } });
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get('/posts/:postId/comments', authenticate, async (req: AuthRequest, res) => {
   const database = await readDatabase();
   const postId = Array.isArray(req.params.postId) ? req.params.postId[0] : req.params.postId;
@@ -937,6 +995,7 @@ app.post('/likes/:userId', authenticate, async (req: AuthRequest, res) => {
   }
   const mutual = database.likes.some(item => item.userAId === target.id && item.userBId === req.user!.id);
   let match = null as { id: string; userAId: string; userBId: string; status: 'matched'; createdAt: string } | null;
+  let matchNotifications: Array<{ userId: string; notification: ReturnType<typeof persistNotification> }> = [];
   if (mutual) {
     match = database.matches.find(item => (item.userAId === req.user!.id && item.userBId === target.id) || (item.userAId === target.id && item.userBId === req.user!.id)) ?? null;
     if (!match) {
@@ -955,13 +1014,16 @@ app.post('/likes/:userId', authenticate, async (req: AuthRequest, res) => {
         body: `${database.users.find(candidate => candidate.id === req.user!.id)?.name ?? 'Someone'} liked you back`,
         data: { matchId: match.id, otherUserId: req.user!.id },
       };
-      persistNotification(database, req.user!.id, currentUserNotification);
-      persistNotification(database, target.id, targetNotification);
-      emitNotification(req.user!.id, currentUserNotification);
-      emitNotification(target.id, targetNotification);
+      const savedCurrentUserNotification = persistNotification(database, req.user!.id, currentUserNotification);
+      const savedTargetNotification = persistNotification(database, target.id, targetNotification);
+      matchNotifications = [
+        { userId: req.user!.id, notification: savedCurrentUserNotification },
+        { userId: target.id, notification: savedTargetNotification },
+      ];
     }
   }
   await writeDatabase(database);
+  matchNotifications.forEach(item => emitNotification(item.userId, item.notification));
   res.status(201).json({ liked: true, match: Boolean(match), profile: publicUser(target) });
 });
 
@@ -1030,9 +1092,9 @@ app.post('/connections/:userId', authenticate, async (req: AuthRequest, res) => 
       body: `${database.users.find(candidate => candidate.id === req.user!.id)?.name ?? 'Someone'} accepted your connection`,
       data: { connectionId: connection.id, otherUserId: req.user!.id },
     };
-    persistNotification(database, target.id, notification);
-    emitNotification(target.id, notification);
+    const savedNotification = persistNotification(database, target.id, notification);
     await writeDatabase(database);
+    emitNotification(target.id, savedNotification);
   }
   res.status(201).json({ connection, user: publicUser(target) });
 });
