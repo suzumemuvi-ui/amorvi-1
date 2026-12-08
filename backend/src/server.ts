@@ -588,7 +588,14 @@ app.get('/stories', authenticate, async (req: AuthRequest, res) => {
   const stories = database.stories
     .map(story => {
       const user = database.users.find(candidate => candidate.id === story.userId);
-      return user ? { ...story, user: publicUser(user) } : null;
+      if (!user) return null;
+      const mediaType = story.mediaUrl.startsWith('data:video/') ? 'video' : 'image';
+      return {
+        ...story,
+        mediaType,
+        mediaUrl: mediaType === 'video' ? `/stories/${story.id}/media` : story.mediaUrl,
+        user: publicUser(user),
+      };
     })
     .filter(Boolean)
     .sort((a: any, b: any) => b.createdAt.localeCompare(a.createdAt))
@@ -596,10 +603,24 @@ app.get('/stories', authenticate, async (req: AuthRequest, res) => {
   res.json({ stories });
 });
 
+app.get('/stories/:storyId/media', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const storyId = Array.isArray(req.params.storyId) ? req.params.storyId[0] : req.params.storyId;
+  const story = database.stories.find(item => item.id === storyId && new Date(item.expiresAt).getTime() > Date.now());
+  if (!story) return res.status(404).json({ error: 'Story not found' });
+
+  const encodedMedia = /^data:(image|video)\/([a-z0-9.+-]+);base64,([\s\S]+)$/.exec(story.mediaUrl);
+  if (!encodedMedia) return res.status(415).json({ error: 'Unsupported story media' });
+  res.type(`${encodedMedia[1]}/${encodedMedia[2]}`).send(Buffer.from(encodedMedia[3], 'base64'));
+});
+
 app.post('/stories', authenticate, async (req: AuthRequest, res, next) => {
   try {
     const body = z.object({
-      mediaUrl: z.string().startsWith('data:image/').max(5_500_000),
+      mediaUrl: z.string().max(19_000_000).refine(
+        value => /^data:(image|video)\/[a-z0-9.+-]+;base64,/.test(value),
+        'Story media must be a base64 image or video',
+      ),
       sticker: z.string().max(20).optional(),
     }).parse(req.body);
     const database = await readDatabase();
@@ -615,7 +636,14 @@ app.post('/stories', authenticate, async (req: AuthRequest, res, next) => {
     database.stories = database.stories.filter(item => new Date(item.expiresAt).getTime() > now.getTime());
     database.stories.push(story);
     await writeDatabase(database);
-    res.status(201).json({ story });
+    res.status(201).json({ story: {
+      id: story.id,
+      userId: story.userId,
+      mediaType: story.mediaUrl.startsWith('data:video/') ? 'video' : 'image',
+      ...(story.sticker ? { sticker: story.sticker } : {}),
+      createdAt: story.createdAt,
+      expiresAt: story.expiresAt,
+    } });
   } catch (error) {
     next(error);
   }
