@@ -7,9 +7,11 @@ import jwt from 'jsonwebtoken';
 import { Server, Socket } from 'socket.io';
 import { z } from 'zod';
 import {
+  type Database,
   createId,
   hashPassword,
   initializeStore,
+  privateUser,
   publicUser,
   readDatabase,
   verifyPassword,
@@ -218,6 +220,84 @@ const distanceMeters = (
   return earthRadius * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 };
 
+const isBlocked = (database: Database, firstUserId: string, secondUserId: string) =>
+  database.blocks.some(block =>
+    (block.blockerId === firstUserId && block.blockedId === secondUserId) ||
+    (block.blockerId === secondUserId && block.blockedId === firstUserId),
+  );
+
+const evaluateProximity = (database: Database, changedUserId: string) => {
+  const now = Date.now();
+  const staleAfterMs = 90_000;
+  database.presences = database.presences.filter(presence => now - new Date(presence.updatedAt).getTime() <= staleAfterMs);
+  const presenceByUserId = new Map(database.presences.map(presence => [presence.userId, presence]));
+  const queued: Array<{ userId: string; notification: ReturnType<typeof persistNotification> }> = [];
+  const matches: Array<{ id: string; userAId: string; userBId: string; status: 'matched'; createdAt: string }> = [];
+
+  for (const ring of database.rings) {
+    if (ring.fromUserId !== changedUserId && ring.toUserId !== changedUserId) continue;
+    if (isBlocked(database, ring.fromUserId, ring.toUserId)) continue;
+    const fromPresence = presenceByUserId.get(ring.fromUserId);
+    const toPresence = presenceByUserId.get(ring.toUserId);
+    if (!fromPresence || !toPresence || fromPresence.accuracy > 20 || toPresence.accuracy > 20) continue;
+    if (distanceMeters(fromPresence.latitude, fromPresence.longitude, toPresence.latitude, toPresence.longitude) > 10) continue;
+
+    const mutualRing = database.rings.find(item => item.fromUserId === ring.toUserId && item.toUserId === ring.fromUserId);
+    if (mutualRing) {
+      if (database.shieldedUserIds.includes(ring.fromUserId) || database.shieldedUserIds.includes(ring.toUserId)) continue;
+      let match = database.matches.find(item =>
+        (item.userAId === ring.fromUserId && item.userBId === ring.toUserId) ||
+        (item.userAId === ring.toUserId && item.userBId === ring.fromUserId),
+      );
+      if (!match) {
+        match = { id: createId(), userAId: ring.fromUserId, userBId: ring.toUserId, status: 'matched', createdAt: new Date(now).toISOString() };
+        database.matches.push(match);
+        matches.push(match);
+        for (const [userId, otherUserId] of [[ring.fromUserId, ring.toUserId], [ring.toUserId, ring.fromUserId]]) {
+          const notification = persistNotification(database, userId, {
+            type: 'match',
+            title: 'Your Amorvi alarms matched',
+            body: 'You both rang each other and are within 10 meters. You can now chat.',
+            data: { matchId: match.id, otherUserId },
+          });
+          queued.push({ userId, notification });
+        }
+      }
+      continue;
+    }
+
+    const recipientId = ring.toUserId;
+    if (database.shieldedUserIds.includes(recipientId)) continue;
+    const previousAlert = database.ringAlerts.find(alert => alert.ringId === ring.id && alert.recipientId === recipientId);
+    if (previousAlert && now - new Date(previousAlert.lastSentAt).getTime() < 15 * 60_000) continue;
+    if (previousAlert) previousAlert.lastSentAt = new Date(now).toISOString();
+    else database.ringAlerts.push({ ringId: ring.id, recipientId, lastSentAt: new Date(now).toISOString() });
+
+    const notification = persistNotification(database, recipientId, {
+      type: 'proximity',
+      title: 'Your Amorvi alarm rang',
+      body: 'Someone who likes you is within 10 meters.',
+      data: { radiusMeters: 10 },
+    });
+    queued.push({ userId: recipientId, notification });
+  }
+
+  return { queued, matches };
+};
+
+const presenceCleanupTimer = setInterval(() => {
+  void (async () => {
+    const database = await readDatabase();
+    const cutoff = Date.now() - 90_000;
+    const activePresences = database.presences.filter(item => new Date(item.updatedAt).getTime() > cutoff);
+    if (activePresences.length !== database.presences.length) {
+      database.presences = activePresences;
+      await writeDatabase(database);
+    }
+  })().catch(error => console.warn('Could not expire old proximity locations:', error));
+}, 60_000);
+(presenceCleanupTimer as unknown as { unref?: () => void }).unref?.();
+
 const authenticate = (req: AuthRequest, res: Response, next: NextFunction) => {
   const header = req.headers.authorization;
   const token = header?.startsWith('Bearer ') ? header.slice(7) : null;
@@ -295,7 +375,7 @@ const body = z
     await writeDatabase(database);
 
     const token = jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: '30d' });
-    res.status(201).json({ token, user: publicUser(user) });
+    res.status(201).json({ token, user: privateUser(user) });
   } catch (error) {
     next(error);
   }
@@ -336,7 +416,7 @@ app.post('/auth/login', async (req, res, next) => {
 
     res.json({
       token,
-      user: publicUser(user),
+      user: privateUser(user),
     });
   } catch (error) {
     next(error);
@@ -403,7 +483,7 @@ app.post('/auth/google', async (req, res, next) => {
     await writeDatabase(database);
 
     const token = jwt.sign({ sub: user.id }, jwtSecret, { expiresIn: '30d' });
-    res.json({ token, user: publicUser(user) });
+    res.json({ token, user: privateUser(user) });
   } catch (error) {
     next(error);
   }
@@ -418,7 +498,7 @@ app.get('/me', authenticate, async (req: AuthRequest, res) => {
     return;
   }
 
-  res.json({ user: publicUser(user) });
+  res.json({ user: privateUser(user) });
 });
 
 app.patch('/me/location', authenticate, async (req: AuthRequest, res, next) => {
@@ -427,6 +507,7 @@ app.patch('/me/location', authenticate, async (req: AuthRequest, res, next) => {
       .object({
         latitude: z.number().min(-90).max(90),
         longitude: z.number().min(-180).max(180),
+        accuracy: z.number().min(0).max(10_000).optional().default(100),
       })
       .parse(req.body);
 
@@ -438,12 +519,37 @@ app.patch('/me/location', authenticate, async (req: AuthRequest, res, next) => {
       return;
     }
 
-    user.latitude = body.latitude;
-    user.longitude = body.longitude;
-    user.updatedAt = new Date().toISOString();
+    // Keep coordinates only in the short-lived presence record, never on the profile.
+    user.latitude = null;
+    user.longitude = null;
+    const userId = req.user!.id;
+    if (database.presenceEnabledUserIds.includes(userId)) {
+      const presence = database.presences.find(item => item.userId === userId);
+      const nextPresence = {
+        userId,
+        latitude: body.latitude,
+        longitude: body.longitude,
+        accuracy: body.accuracy,
+        updatedAt: new Date().toISOString(),
+      };
+      if (presence) Object.assign(presence, nextPresence);
+      else database.presences.push(nextPresence);
+    } else {
+      database.presences = database.presences.filter(item => item.userId !== userId);
+    }
+    const proximityEvents = database.presenceEnabledUserIds.includes(userId)
+      ? evaluateProximity(database, userId)
+      : { queued: [], matches: [] };
     await writeDatabase(database);
+    proximityEvents.queued.forEach(item => emitNotification(item.userId, item.notification));
 
-    res.json({ user: publicUser(user) });
+    res.json({
+      user: privateUser(user),
+      matches: proximityEvents.matches.map(match => ({ id: match.id, createdAt: match.createdAt })),
+      notifications: proximityEvents.queued
+        .filter(item => item.userId === userId)
+        .map(item => item.notification),
+    });
   } catch (error) {
     next(error);
   }
@@ -490,7 +596,7 @@ app.patch('/me/profile', authenticate, async (req: AuthRequest, res, next) => {
 
     await writeDatabase(database);
 
-    res.json({ user: publicUser(user) });
+    res.json({ user: privateUser(user) });
   } catch (error) {
     next(error);
   }
@@ -551,7 +657,7 @@ app.patch('/me/email', authenticate, async (req: AuthRequest, res, next) => {
     user.email = newEmail;
     user.updatedAt = new Date().toISOString();
     await writeDatabase(database);
-    res.json({ user: publicUser(user) });
+    res.json({ user: privateUser(user) });
   } catch (error) {
     next(error);
   }
@@ -571,6 +677,13 @@ app.delete('/me', authenticate, async (req: AuthRequest, res) => {
   database.connections = database.connections.filter(connection => connection.userAId !== userId && connection.userBId !== userId);
   database.messages = database.messages.filter(message => message.senderId !== userId && message.receiverId !== userId);
   database.passes = database.passes.filter(pass => pass.userId !== userId && pass.targetUserId !== userId);
+  database.rings = database.rings.filter(ring => ring.fromUserId !== userId && ring.toUserId !== userId);
+  const remainingRingIds = new Set(database.rings.map(ring => ring.id));
+  database.presences = database.presences.filter(presence => presence.userId !== userId);
+  database.blocks = database.blocks.filter(block => block.blockerId !== userId && block.blockedId !== userId);
+  database.shieldedUserIds = database.shieldedUserIds.filter(id => id !== userId);
+  database.presenceEnabledUserIds = database.presenceEnabledUserIds.filter(id => id !== userId);
+  database.ringAlerts = database.ringAlerts.filter(alert => alert.recipientId !== userId && remainingRingIds.has(alert.ringId));
   database.stories = database.stories.filter(story => story.userId !== userId);
   database.notifications = database.notifications.filter(notification => notification.userId !== userId);
   await writeDatabase(database);
@@ -774,40 +887,48 @@ app.delete('/posts/:postId', authenticate, async (req: AuthRequest, res, next) =
 app.get('/users/nearby', authenticate, async (req: AuthRequest, res) => {
   const radiusMeters = Number(req.query.radius ?? 5000);
   const database = await readDatabase();
-  const currentUser = database.users.find(user => user.id === req.user!.id);
+  const currentUserId = req.user!.id;
+  const now = Date.now();
+  const currentUser = database.users.find(user => user.id === currentUserId);
 
   if (!currentUser) {
     res.status(404).json({ error: 'User not found' });
     return;
   }
 
-  if (currentUser.latitude === null || currentUser.longitude === null) {
-    res.status(400).json({ error: 'Set your location before searching nearby users' });
+  const currentPresence = database.presences.find(presence => presence.userId === currentUserId && now - new Date(presence.updatedAt).getTime() <= 90_000);
+  if (!database.presenceEnabledUserIds.includes(currentUserId) || !currentPresence) {
+    res.status(400).json({ error: 'Enable proximity presence to discover people nearby' });
     return;
   }
 
-  const nearby = database.users
+  const nearby = database.presences
     .filter(
-      user =>
-        user.id !== currentUser.id &&
+      presence =>
+        presence.userId !== currentUserId &&
+        now - new Date(presence.updatedAt).getTime() <= 90_000 &&
+        !database.shieldedUserIds.includes(presence.userId) &&
+        !isBlocked(database, currentUserId, presence.userId) &&
         !database.passes.some(pass =>
-          (pass.userId === currentUser.id && pass.targetUserId === user.id) ||
-          (pass.userId === user.id && pass.targetUserId === currentUser.id),
-        ) &&
-        user.latitude !== null &&
-        user.longitude !== null,
+          (pass.userId === currentUserId && pass.targetUserId === presence.userId) ||
+          (pass.userId === presence.userId && pass.targetUserId === currentUserId),
+        ),
     )
-    .map(user => ({
+    .flatMap(presence => {
+      const user = database.users.find(candidate => candidate.id === presence.userId);
+      if (!user) return [];
+      return [{
       ...publicUser(user),
       distance: Math.round(
         distanceMeters(
-          currentUser.latitude!,
-          currentUser.longitude!,
-          user.latitude!,
-          user.longitude!,
+          currentPresence.latitude,
+          currentPresence.longitude,
+          presence.latitude,
+          presence.longitude,
         ),
       ),
-    }))
+      accuracy: Math.max(currentPresence.accuracy, presence.accuracy),
+    }];})
     .filter(user => user.distance <= radiusMeters)
     .sort((a, b) => a.distance - b.distance);
 
@@ -1034,44 +1155,139 @@ app.delete('/interested/:userId', authenticate, async (req: AuthRequest, res) =>
   res.status(204).end();
 });
 
+app.get('/safety', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const userId = req.user!.id;
+  res.json({
+    shieldEnabled: database.shieldedUserIds.includes(userId),
+    presenceEnabled: database.presenceEnabledUserIds.includes(userId),
+    blockedUserIds: database.blocks.filter(block => block.blockerId === userId).map(block => block.blockedId),
+  });
+});
+
+app.patch('/safety/shield', authenticate, async (req: AuthRequest, res, next) => {
+  try {
+    const body = z.object({ enabled: z.boolean() }).parse(req.body);
+    const database = await readDatabase();
+    const userId = req.user!.id;
+    if (body.enabled && !database.shieldedUserIds.includes(userId)) database.shieldedUserIds.push(userId);
+    if (!body.enabled) database.shieldedUserIds = database.shieldedUserIds.filter(id => id !== userId);
+    const proximityEvents = body.enabled ? { queued: [], matches: [] } : evaluateProximity(database, userId);
+    await writeDatabase(database);
+    proximityEvents.queued.forEach(item => emitNotification(item.userId, item.notification));
+    res.json({ shieldEnabled: body.enabled, matches: proximityEvents.matches.map(match => ({ id: match.id })) });
+  } catch (error) { next(error); }
+});
+
+app.patch('/safety/presence', authenticate, async (req: AuthRequest, res, next) => {
+  try {
+    const body = z.object({ enabled: z.boolean() }).parse(req.body);
+    const database = await readDatabase();
+    const userId = req.user!.id;
+    if (body.enabled && !database.presenceEnabledUserIds.includes(userId)) database.presenceEnabledUserIds.push(userId);
+    if (!body.enabled) {
+      database.presenceEnabledUserIds = database.presenceEnabledUserIds.filter(id => id !== userId);
+      database.presences = database.presences.filter(item => item.userId !== userId);
+      const user = database.users.find(item => item.id === userId);
+      if (user) { user.latitude = null; user.longitude = null; }
+    }
+    await writeDatabase(database);
+    res.json({ presenceEnabled: body.enabled });
+  } catch (error) { next(error); }
+});
+
+app.get('/rings', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const rings = database.rings.filter(ring => ring.fromUserId === req.user!.id).map(ring => {
+    const user = database.users.find(candidate => candidate.id === ring.toUserId);
+    return user ? { id: ring.id, user: publicUser(user), createdAt: ring.createdAt } : null;
+  }).filter(Boolean);
+  res.json({ rings });
+});
+
+app.post('/rings/:userId', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const fromUserId = req.user!.id;
+  const toUserId = Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId;
+  const target = database.users.find(user => user.id === toUserId);
+  if (!target || target.id === fromUserId) return res.status(404).json({ error: 'Profile not found' });
+  if (isBlocked(database, fromUserId, toUserId)) return res.status(403).json({ error: 'This interaction is unavailable' });
+
+  const ring = database.rings.find(item => item.fromUserId === fromUserId && item.toUserId === toUserId) ??
+    { id: createId(), fromUserId, toUserId, createdAt: new Date().toISOString() };
+  if (!database.rings.some(item => item.id === ring.id)) database.rings.push(ring);
+  const proximityEvents = evaluateProximity(database, fromUserId);
+  await writeDatabase(database);
+  proximityEvents.queued.forEach(item => emitNotification(item.userId, item.notification));
+  const match = database.matches.find(item =>
+    (item.userAId === fromUserId && item.userBId === toUserId) ||
+    (item.userAId === toUserId && item.userBId === fromUserId),
+  );
+  res.status(201).json({ ring: { id: ring.id, createdAt: ring.createdAt }, matched: Boolean(match), ...(match ? { match: { id: match.id } } : {}) });
+});
+
+app.delete('/rings/:userId', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const fromUserId = req.user!.id;
+  const toUserId = Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId;
+  const removedIds = new Set(database.rings.filter(ring => ring.fromUserId === fromUserId && ring.toUserId === toUserId).map(ring => ring.id));
+  database.rings = database.rings.filter(ring => !removedIds.has(ring.id));
+  database.ringAlerts = database.ringAlerts.filter(alert => !removedIds.has(alert.ringId));
+  await writeDatabase(database);
+  res.status(204).end();
+});
+
+app.get('/blocks', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const profiles = database.blocks.filter(block => block.blockerId === req.user!.id).map(block => {
+    const user = database.users.find(candidate => candidate.id === block.blockedId);
+    return user ? { ...publicUser(user), blockedAt: block.createdAt } : null;
+  }).filter(Boolean);
+  res.json({ profiles });
+});
+
+app.post('/blocks/:userId', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const blockerId = req.user!.id;
+  const blockedId = Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId;
+  if (blockerId === blockedId || !database.users.some(user => user.id === blockedId)) return res.status(404).json({ error: 'Profile not found' });
+  if (!database.blocks.some(block => block.blockerId === blockerId && block.blockedId === blockedId)) {
+    database.blocks.push({ blockerId, blockedId, createdAt: new Date().toISOString() });
+  }
+  database.rings = database.rings.filter(ring => !((ring.fromUserId === blockerId && ring.toUserId === blockedId) || (ring.fromUserId === blockedId && ring.toUserId === blockerId)));
+  const activeRingIds = new Set(database.rings.map(ring => ring.id));
+  database.ringAlerts = database.ringAlerts.filter(alert => activeRingIds.has(alert.ringId));
+  database.matches = database.matches.filter(match => !((match.userAId === blockerId && match.userBId === blockedId) || (match.userAId === blockedId && match.userBId === blockerId)));
+  database.connections = database.connections.filter(connection => !((connection.userAId === blockerId && connection.userBId === blockedId) || (connection.userAId === blockedId && connection.userBId === blockerId)));
+  database.likes = database.likes.filter(like => !((like.userAId === blockerId && like.userBId === blockedId) || (like.userAId === blockedId && like.userBId === blockerId)));
+  await writeDatabase(database);
+  res.status(201).json({ blocked: true });
+});
+
+app.delete('/blocks/:userId', authenticate, async (req: AuthRequest, res) => {
+  const database = await readDatabase();
+  const blockedId = Array.isArray(req.params.userId) ? req.params.userId[0] : req.params.userId;
+  database.blocks = database.blocks.filter(block => !(block.blockerId === req.user!.id && block.blockedId === blockedId));
+  await writeDatabase(database);
+  res.status(204).end();
+});
+
 app.post('/likes/:userId', authenticate, async (req: AuthRequest, res) => {
   const database = await readDatabase();
   const target = database.users.find(user => user.id === req.params.userId);
   if (!target || target.id === req.user!.id) return res.status(404).json({ error: 'Profile not found' });
-  if (!database.likes.some(item => item.userAId === req.user!.id && item.userBId === target.id)) {
-    database.likes.push({ id: createId(), userAId: req.user!.id, userBId: target.id, createdAt: new Date().toISOString() });
+  const fromUserId = req.user!.id;
+  if (isBlocked(database, fromUserId, target.id)) return res.status(403).json({ error: 'This interaction is unavailable' });
+  if (!database.rings.some(item => item.fromUserId === fromUserId && item.toUserId === target.id)) {
+    database.rings.push({ id: createId(), fromUserId, toUserId: target.id, createdAt: new Date().toISOString() });
   }
-  const mutual = database.likes.some(item => item.userAId === target.id && item.userBId === req.user!.id);
-  let match = null as { id: string; userAId: string; userBId: string; status: 'matched'; createdAt: string } | null;
-  let matchNotifications: Array<{ userId: string; notification: ReturnType<typeof persistNotification> }> = [];
-  if (mutual) {
-    match = database.matches.find(item => (item.userAId === req.user!.id && item.userBId === target.id) || (item.userAId === target.id && item.userBId === req.user!.id)) ?? null;
-    if (!match) {
-      match = { id: createId(), userAId: req.user!.id, userBId: target.id, status: 'matched', createdAt: new Date().toISOString() };
-      database.matches.push(match);
-
-      const currentUserNotification = {
-        type: 'match',
-        title: 'It\'s a match!',
-        body: `${target.name} liked you back`,
-        data: { matchId: match.id, otherUserId: target.id },
-      };
-      const targetNotification = {
-        type: 'match',
-        title: 'It\'s a match!',
-        body: `${database.users.find(candidate => candidate.id === req.user!.id)?.name ?? 'Someone'} liked you back`,
-        data: { matchId: match.id, otherUserId: req.user!.id },
-      };
-      const savedCurrentUserNotification = persistNotification(database, req.user!.id, currentUserNotification);
-      const savedTargetNotification = persistNotification(database, target.id, targetNotification);
-      matchNotifications = [
-        { userId: req.user!.id, notification: savedCurrentUserNotification },
-        { userId: target.id, notification: savedTargetNotification },
-      ];
-    }
-  }
+  const proximityEvents = evaluateProximity(database, fromUserId);
   await writeDatabase(database);
-  matchNotifications.forEach(item => emitNotification(item.userId, item.notification));
+  proximityEvents.queued.forEach(item => emitNotification(item.userId, item.notification));
+  const match = database.matches.find(item =>
+    (item.userAId === fromUserId && item.userBId === target.id) ||
+    (item.userAId === target.id && item.userBId === fromUserId),
+  );
   res.status(201).json({ liked: true, match: Boolean(match), profile: publicUser(target) });
 });
 

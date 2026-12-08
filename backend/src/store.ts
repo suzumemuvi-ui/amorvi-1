@@ -94,6 +94,33 @@ export type Pass = {
   createdAt: string;
 };
 
+export type Ring = {
+  id: string;
+  fromUserId: string;
+  toUserId: string;
+  createdAt: string;
+};
+
+export type Presence = {
+  userId: string;
+  latitude: number;
+  longitude: number;
+  accuracy: number;
+  updatedAt: string;
+};
+
+export type UserBlock = {
+  blockerId: string;
+  blockedId: string;
+  createdAt: string;
+};
+
+export type RingAlert = {
+  ringId: string;
+  recipientId: string;
+  lastSentAt: string;
+};
+
 export type Story = {
   id: string;
   userId: string;
@@ -125,6 +152,12 @@ export type Database = {
   connections: Connection[];
   messages: Message[];
   passes: Pass[];
+  rings: Ring[];
+  presences: Presence[];
+  blocks: UserBlock[];
+  shieldedUserIds: string[];
+  presenceEnabledUserIds: string[];
+  ringAlerts: RingAlert[];
   stories: Story[];
   notifications: Notification[];
 };
@@ -145,6 +178,12 @@ const emptyDatabase = (): Database => ({
   connections: [],
   messages: [],
   passes: [],
+  rings: [],
+  presences: [],
+  blocks: [],
+  shieldedUserIds: [],
+  presenceEnabledUserIds: [],
+  ringAlerts: [],
   stories: [],
   notifications: [],
 });
@@ -162,6 +201,12 @@ const normalizeDatabase = (parsed: Partial<Database>): Database => ({
   connections: parsed.connections ?? [],
   messages: parsed.messages ?? [],
   passes: parsed.passes ?? [],
+  rings: parsed.rings ?? [],
+  presences: parsed.presences ?? [],
+  blocks: parsed.blocks ?? [],
+  shieldedUserIds: parsed.shieldedUserIds ?? [],
+  presenceEnabledUserIds: parsed.presenceEnabledUserIds ?? [],
+  ringAlerts: parsed.ringAlerts ?? [],
   stories: parsed.stories ?? [],
   notifications: parsed.notifications ?? [],
 });
@@ -242,10 +287,6 @@ export const publicUser = (user: User) => ({
   bio: user.bio,
   interests: user.interests,
   goals: user.goals,
-  location:
-    user.latitude !== null && user.longitude !== null
-      ? { latitude: user.latitude, longitude: user.longitude }
-      : null,
   images: user.images,
   city: user.city ?? '',
   jobTitle: user.jobTitle ?? '',
@@ -253,4 +294,11 @@ export const publicUser = (user: User) => ({
   dailyRoutine: user.dailyRoutine ?? '',
   additionalInfo: user.additionalInfo ?? '',
   createdAt: user.createdAt,
+});
+
+export const privateUser = (user: User) => ({
+  ...publicUser(user),
+  location: user.latitude !== null && user.longitude !== null
+    ? { latitude: user.latitude, longitude: user.longitude }
+    : null,
 });
