@@ -940,6 +940,26 @@ app.patch('/posts/:postId/comments/:commentId', authenticate, async (req: AuthRe
   }
 });
 
+app.delete('/posts/:postId/comments/:commentId', authenticate, async (req: AuthRequest, res, next) => {
+  try {
+    const database = await readDatabase();
+    const postId = Array.isArray(req.params.postId) ? req.params.postId[0] : req.params.postId;
+    const commentId = Array.isArray(req.params.commentId) ? req.params.commentId[0] : req.params.commentId;
+    const commentIndex = database.postComments.findIndex(item => item.id === commentId && item.postId === postId);
+    if (commentIndex < 0) return res.status(404).json({ error: 'Comment not found' });
+
+    if (database.postComments[commentIndex].userId !== req.user!.id) {
+      return res.status(403).json({ error: 'You can delete only your own comments' });
+    }
+
+    database.postComments.splice(commentIndex, 1);
+    await writeDatabase(database);
+    return res.status(204).end();
+  } catch (error) {
+    next(error);
+  }
+});
+
 app.get('/posts/:postId/comments', authenticate, async (req: AuthRequest, res) => {
   const database = await readDatabase();
   const postId = Array.isArray(req.params.postId) ? req.params.postId[0] : req.params.postId;
