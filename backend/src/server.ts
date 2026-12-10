@@ -1019,6 +1019,7 @@ app.post('/messages', authenticate, async (req: AuthRequest, res, next) => {
 app.get('/feed', authenticate, async (req: AuthRequest, res) => {
   const database = await readDatabase();
   const posts = database.posts
+    .filter(post => post.userId === req.user!.id)
     .map(post => {
       const author = database.users.find(user => user.id === post.userId);
       if (!author) return null;
