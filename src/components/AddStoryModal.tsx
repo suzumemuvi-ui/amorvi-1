@@ -7,8 +7,6 @@ import {
   Modal,
   Image,
   Alert,
-  PermissionsAndroid,
-  Platform,
 } from 'react-native';
 import Icon from 'react-native-vector-icons/Ionicons';
 import LinearGradient from 'react-native-linear-gradient';
@@ -18,6 +16,7 @@ import {
   ImagePickerResponse,
   CameraOptions,
 } from 'react-native-image-picker';
+import { requestStoryCameraPermissions } from '../services/storyPermissions';
 
 interface AddStoryModalProps {
   visible: boolean;
@@ -42,37 +41,8 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
   const [selectedSticker, setSelectedSticker] = useState('');
   const stickers = ['❤️', '😍', '🔥', '✨', '🌹', '💋'];
 
-  const requestCameraPermission = async () => {
-    if (Platform.OS === 'android') {
-      try {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.CAMERA,
-          {
-            title: 'Camera Permission',
-            message: 'App needs access to your camera to take photos',
-            buttonNeutral: 'Ask Me Later',
-            buttonNegative: 'Cancel',
-            buttonPositive: 'OK',
-          },
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
-      } catch (err) {
-        console.warn(err);
-        return false;
-      }
-    }
-    return true;
-  };
-
   const handleCamera = async () => {
-    const hasPermission = await requestCameraPermission();
-    if (!hasPermission) {
-      Alert.alert(
-        'Permission Denied',
-        'Camera permission is required to take photos',
-      );
-      return;
-    }
+    if (!await requestStoryCameraPermissions()) return;
 
     const options: CameraOptions = {
       mediaType: 'photo',
@@ -95,14 +65,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
   };
 
   const handleVideo = async () => {
-    const hasPermission = await requestCameraPermission();
-    if (!hasPermission) {
-      Alert.alert(
-        'Permission Denied',
-        'Camera permission is required to record videos',
-      );
-      return;
-    }
+    if (!await requestStoryCameraPermissions(true)) return;
 
     const options: CameraOptions = {
       mediaType: 'video',

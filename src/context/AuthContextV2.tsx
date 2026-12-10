@@ -8,9 +8,12 @@ import React, {
 } from 'react';
 
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import {NativeModules, PermissionsAndroid, Platform} from 'react-native';
+import Geolocation from 'react-native-geolocation-service';
 import { API_BASE_URL } from '../config/api';
 import { userService } from '../services/userService';
 import { realtimeService } from '../services/realtimeService';
+import { getDeviceLocation } from '../services/deviceLocation';
 
 type User = {
   id: string;
@@ -37,6 +40,7 @@ type AuthContextType = {
   user: User | null;
   token: string | null;
   isLoading: boolean;
+  proximityEnabled: boolean;
   login: (email: string, password: string) => Promise<void>;
   register: (
     email: string,
@@ -58,9 +62,12 @@ type AuthContextType = {
   loginWithGoogle: (idToken: string) => Promise<void>;
   updateLocation: (
     latitude: number,
-    longitude: number
+    longitude: number,
+    accuracy?: number,
   ) => Promise<void>;
+  setProximityEnabled: (enabled: boolean) => Promise<void>;
   changePassword: (currentPassword: string, newPassword: string) => Promise<void>;
+  changeEmail: (currentPassword: string, newEmail: string) => Promise<void>;
   deleteAccount: () => Promise<void>;
   updateProfile: (data: {
     name?: string;
@@ -113,6 +120,7 @@ export const AuthProvider = ({
   const [user, setUser] = useState<User | null>(null);
   const [token, setToken] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(true);
+  const [proximityEnabled, setProximityEnabledState] = useState(false);
 
   useEffect(() => {
     const restoreToken = async () => {
@@ -168,6 +176,19 @@ export const AuthProvider = ({
         realtimeService.disconnect();
       }
     };
+  }, [token]);
+
+  useEffect(() => {
+    let cancelled = false;
+    if (!token) {
+      setProximityEnabledState(false);
+      return;
+    }
+    fetch(`${API_URL}/safety`, {headers:{Authorization:`Bearer ${token}`}})
+      .then(async response => response.ok ? response.json() : null)
+      .then((settings: any) => { if (!cancelled && settings) setProximityEnabledState(Boolean(settings.presenceEnabled)); })
+      .catch(error => console.warn('Could not load proximity settings:', error?.message));
+    return () => { cancelled = true; };
   }, [token]);
 
   const login = async (
@@ -323,10 +344,19 @@ export const AuthProvider = ({
 
   const logout = async () => {
     try {
+      if (token) {
+        await fetch(`${API_URL}/safety/presence`, {
+          method: 'PATCH',
+          headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
+          body: JSON.stringify({enabled: false}),
+        }).catch(() => undefined);
+      }
+      if (Platform.OS === 'android') await NativeModules.ProximityLocation?.stop?.();
       await AsyncStorage.removeItem('authToken');
 
       setToken(null);
       setUser(null);
+      setProximityEnabledState(false);
       (global as any).userToken = null;
     } catch (error) {
       console.error('Logout error:', error);
@@ -335,7 +365,8 @@ export const AuthProvider = ({
 
   const updateLocation = useCallback(async (
     latitude: number,
-    longitude: number
+    longitude: number,
+    accuracy?: number,
   ) => {
     if (!token) {
       throw new Error('Not authenticated');
@@ -351,6 +382,7 @@ export const AuthProvider = ({
         body: JSON.stringify({
           latitude,
           longitude,
+          ...(accuracy !== undefined ? {accuracy} : {}),
         }),
       });
 
@@ -360,14 +392,88 @@ export const AuthProvider = ({
 
       const data = (await res.json()) as {
         user: User;
+        notifications?: Array<{id?: string; type?: string; title?: string; body?: string}>;
       };
 
-      setUser(data.user);
+      setUser({...data.user, location: {latitude, longitude}});
+      if (Platform.OS === 'ios') {
+        data.notifications?.forEach(notification => {
+          if (notification.type === 'proximity' || notification.type === 'match') {
+            NativeModules.ChatNotificationSound?.showProximity?.(
+              notification.id ?? `amorvi-${Date.now()}`,
+              notification.title ?? 'Amorvi alarm',
+              notification.body ?? 'Someone who likes you is nearby.',
+            );
+          }
+        });
+      }
     } catch (error) {
       console.error('Location update error:', error);
       throw error;
     }
   }, [token]);
+
+  const setProximityEnabled = useCallback(async (enabled: boolean) => {
+    if (!token) throw new Error('Not authenticated');
+    if (enabled && Platform.OS === 'ios') {
+      await NativeModules.ChatNotificationSound?.requestProximityPermission?.();
+    }
+    const firstLocation = enabled ? await getDeviceLocation(true) : null;
+    const response = await fetch(`${API_URL}/safety/presence`, {
+      method:'PATCH',
+      headers:{'Content-Type':'application/json',Authorization:`Bearer ${token}`},
+      body:JSON.stringify({enabled}),
+    });
+    if (!response.ok) throw new Error(await getApiError(response));
+    setProximityEnabledState(enabled);
+    if (firstLocation) await updateLocation(firstLocation.latitude, firstLocation.longitude, firstLocation.accuracy);
+  }, [token, updateLocation]);
+
+  useEffect(() => {
+    if (!token || !proximityEnabled) return;
+    if (Platform.OS === 'android') {
+      let cancelled = false;
+      const disableServerPresence = async () => {
+        try {
+          await fetch(`${API_URL}/safety/presence`, {
+            method: 'PATCH',
+            headers: {'Content-Type': 'application/json', Authorization: `Bearer ${token}`},
+            body: JSON.stringify({enabled: false}),
+          });
+        } catch (error) {
+          console.warn('Could not clear saved presence:', error);
+        }
+      };
+      const startAndroidService = async () => {
+        const hasFineLocation = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION);
+        const hasCoarseLocation = await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_COARSE_LOCATION);
+        const hasBackgroundLocation = Number(Platform.Version) < 29 || await PermissionsAndroid.check(PermissionsAndroid.PERMISSIONS.ACCESS_BACKGROUND_LOCATION);
+        if (!hasFineLocation && !hasCoarseLocation || !hasBackgroundLocation) {
+          await disableServerPresence();
+          if (!cancelled) setProximityEnabledState(false);
+          return;
+        }
+        try {
+          await NativeModules.ProximityLocation?.start?.(API_URL, token);
+        } catch (error) {
+          console.warn('Could not start Android proximity service:', error);
+          await disableServerPresence();
+          if (!cancelled) setProximityEnabledState(false);
+        }
+      };
+      void startAndroidService();
+      return () => { cancelled = true; void NativeModules.ProximityLocation?.stop?.(); };
+    }
+    const watchId = Geolocation.watchPosition(
+      position => {
+        void updateLocation(position.coords.latitude, position.coords.longitude, position.coords.accuracy)
+          .catch(error => console.warn('Could not update proximity:', error?.message));
+      },
+      error => console.warn('Proximity location error:', error.message),
+      {enableHighAccuracy:true,distanceFilter:3,interval:30_000,fastestInterval:15_000,showsBackgroundLocationIndicator:true},
+    );
+    return () => Geolocation.clearWatch(watchId);
+  }, [token, proximityEnabled, updateLocation]);
 
   const changePassword = async (currentPassword: string, newPassword: string) => {
     if (!token) throw new Error('Not authenticated');
@@ -377,6 +483,18 @@ export const AuthProvider = ({
       body: JSON.stringify({ currentPassword, newPassword }),
     });
     if (!res.ok) throw new Error(await getApiError(res));
+  };
+
+  const changeEmail = async (currentPassword: string, newEmail: string) => {
+    if (!token) throw new Error('Not authenticated');
+    const res = await fetch(`${API_URL}/me/email`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+      body: JSON.stringify({ currentPassword, newEmail: newEmail.trim() }),
+    });
+    if (!res.ok) throw new Error(await getApiError(res));
+    const data = (await res.json()) as { user: User };
+    setUser(data.user);
   };
 
   const deleteAccount = async () => {
@@ -422,12 +540,15 @@ export const AuthProvider = ({
     user,
     token,
     isLoading,
+    proximityEnabled,
     login,
     register,
     logout,
     loginWithGoogle,
     updateLocation,
+    setProximityEnabled,
     changePassword,
+    changeEmail,
     deleteAccount,
     updateProfile,
   };

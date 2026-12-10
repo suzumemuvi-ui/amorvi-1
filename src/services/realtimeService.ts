@@ -1,7 +1,11 @@
 import { io, Socket } from 'socket.io-client';
 import { API_BASE_URL } from '../config/api';
+import { playChatNotificationSound } from './chatNotificationSound';
 
 export type RealtimeEvent = {
+  id?: string;
+  read?: boolean;
+  createdAt?: string;
   type: 'message' | 'match' | 'connection' | string;
   title: string;
   body: string;
@@ -11,6 +15,7 @@ export type RealtimeEvent = {
 class RealtimeService {
   private socket: Socket | null = null;
   private token: string | null = null;
+  private notificationListeners = new Set<(notification: RealtimeEvent) => void>();
 
   connect(token: string): void {
     if (this.socket && this.token === token) {
@@ -29,6 +34,12 @@ class RealtimeService {
       autoConnect: true,
       auth: { token: `Bearer ${token}` },
     });
+    this.socket.on('notification', (notification: RealtimeEvent) => {
+      if (notification.type === 'message' || notification.type === 'proximity') {
+        void playChatNotificationSound();
+      }
+      this.notificationListeners.forEach(listener => listener(notification));
+    });
   }
 
   disconnect(): void {
@@ -43,8 +54,9 @@ class RealtimeService {
     this.socket?.on('message_received', callback);
   }
 
-  onNotification(callback: (notification: RealtimeEvent) => void): void {
-    this.socket?.on('notification', callback);
+  onNotification(callback: (notification: RealtimeEvent) => void): () => void {
+    this.notificationListeners.add(callback);
+    return () => this.notificationListeners.delete(callback);
   }
 
   onMessageSent(callback: (payload: { message: Record<string, unknown> }) => void): void {

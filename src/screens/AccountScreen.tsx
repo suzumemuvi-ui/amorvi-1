@@ -24,7 +24,7 @@ interface AccountInfo {
 }
 
 const AccountScreen = ({ navigation }: { navigation?: any }) => {
-  const { user, changePassword, deleteAccount } = useAuth();
+  const { user, changePassword, changeEmail, deleteAccount } = useAuth();
 
   const [accountInfo] = useState<AccountInfo>({
     email: user?.email || '',
@@ -39,6 +39,9 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
   const [currentPassword, setCurrentPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showEmailModal, setShowEmailModal] = useState(false);
+  const [newEmail, setNewEmail] = useState('');
+  const [emailCurrentPassword, setEmailCurrentPassword] = useState('');
 
   const handleChangePassword = async () => {
     if (!currentPassword || !newPassword || !confirmPassword) {
@@ -62,6 +65,27 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
       setConfirmPassword('');
     } catch (error: any) {
       Alert.alert('Error', error?.message || 'Could not change password');
+    }
+  };
+
+  const handleChangeEmail = async () => {
+    const email = newEmail.trim().toLowerCase();
+    if (!emailCurrentPassword || !email) {
+      Alert.alert('Error', 'Enter your new email and current password.');
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      Alert.alert('Invalid email', 'Enter a valid email address.');
+      return;
+    }
+    try {
+      await changeEmail(emailCurrentPassword, email);
+      setShowEmailModal(false);
+      setNewEmail('');
+      setEmailCurrentPassword('');
+      Alert.alert('Email updated', 'Your account email has been changed.');
+    } catch (error: any) {
+      Alert.alert('Could not change email', error?.message || 'Please try again.');
     }
   };
 
@@ -154,9 +178,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
               <TouchableOpacity
                 style={styles.infoItem}
                 activeOpacity={0.7}
-                onPress={() =>
-                  Alert.alert('Change Email', 'Email change feature coming soon')
-                }
+                onPress={() => { setNewEmail(user?.email || ''); setShowEmailModal(true); }}
               >
                 <View style={styles.infoLeft}>
                   <LinearGradient
@@ -168,7 +190,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                   <View style={styles.infoTextContainer}>
                     <Text style={styles.infoLabel}>Email</Text>
                     <Text style={styles.infoValue} numberOfLines={1}>
-                      {accountInfo.email}
+                      {user?.email || accountInfo.email}
                     </Text>
                   </View>
                 </View>
@@ -466,6 +488,47 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
               </ScrollView>
             </SafeAreaView>
           </LinearGradient>
+        </Modal>
+
+        <Modal visible={showEmailModal} transparent animationType="fade" onRequestClose={() => setShowEmailModal(false)}>
+          <View style={styles.emailModalBackdrop}>
+            <LinearGradient colors={['#32143f', '#160d2e', '#241243']} style={styles.emailModalCard}>
+              <View style={styles.emailModalHeader}>
+                <Text style={styles.emailModalTitle}>Change Email</Text>
+                <TouchableOpacity onPress={() => setShowEmailModal(false)} accessibilityLabel="Close email dialog">
+                  <Icon name="close" size={23} color="#fff" />
+                </TouchableOpacity>
+              </View>
+              <Text style={styles.emailModalHint}>Confirm your password and enter the email you want to use to sign in.</Text>
+              <Text style={styles.fieldLabel}>New Email</Text>
+              <TextInput
+                style={styles.emailInput}
+                value={newEmail}
+                onChangeText={setNewEmail}
+                placeholder="name@example.com"
+                placeholderTextColor="rgba(255,255,255,0.42)"
+                keyboardType="email-address"
+                autoCapitalize="none"
+                autoCorrect={false}
+                textContentType="emailAddress"
+              />
+              <Text style={styles.fieldLabel}>Current Password</Text>
+              <TextInput
+                style={styles.emailInput}
+                value={emailCurrentPassword}
+                onChangeText={setEmailCurrentPassword}
+                placeholder="Enter current password"
+                placeholderTextColor="rgba(255,255,255,0.42)"
+                secureTextEntry
+                textContentType="password"
+              />
+              <TouchableOpacity onPress={handleChangeEmail} activeOpacity={0.85} style={styles.emailSaveWrap}>
+                <LinearGradient colors={['#FF2E93', '#8B5CF6']} style={styles.emailSaveButton}>
+                  <Text style={styles.modalSaveButton}>Update Email</Text>
+                </LinearGradient>
+              </TouchableOpacity>
+            </LinearGradient>
+          </View>
         </Modal>
       </SafeAreaView>
     </LinearGradient>
@@ -798,6 +861,14 @@ const styles = StyleSheet.create({
     color: 'rgba(255, 255, 255, 0.65)',
     lineHeight: 18,
   },
+  emailModalBackdrop: { flex: 1, justifyContent: 'center', padding: 22, backgroundColor: 'rgba(5, 3, 14, 0.74)' },
+  emailModalCard: { borderRadius: 22, padding: 20, borderWidth: 1, borderColor: 'rgba(255,255,255,0.2)' },
+  emailModalHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 8 },
+  emailModalTitle: { color: '#fff', fontSize: 21, fontWeight: '800' },
+  emailModalHint: { color: 'rgba(255,255,255,0.68)', fontSize: 13, lineHeight: 19, marginBottom: 17 },
+  emailInput: { height: 48, borderRadius: 13, borderWidth: 1, borderColor: 'rgba(255,126,185,0.35)', backgroundColor: 'rgba(255,255,255,0.07)', color: '#fff', paddingHorizontal: 13, marginBottom: 14 },
+  emailSaveWrap: { marginTop: 5 },
+  emailSaveButton: { height: 48, borderRadius: 24, alignItems: 'center', justifyContent: 'center' },
 });
 
 export default AccountScreen;

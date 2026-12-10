@@ -39,6 +39,14 @@
 	</dict>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Amorvi uses your location to find people nearby.</string>
+	<key>NSLocationAlwaysAndWhenInUseUsageDescription</key>
+	<string>Amorvi checks your location in the background so nearby mutual rings can alert you. Your exact location is never shown to other users.</string>
+	<key>NSLocationAlwaysUsageDescription</key>
+	<string>Amorvi checks your location in the background so nearby mutual rings can alert you. Your exact location is never shown to other users.</string>
+	<key>UIBackgroundModes</key>
+	<array>
+		<string>location</string>
+	</array>
 	<key>RCTNewArchEnabled</key>
 	<true/>
 	<key>UILaunchStoryboardName</key>
@@ -57,7 +65,9 @@
 	<false/>
 	<key>NSCameraUsageDescription</key>
 	<string>Amorvi uses the camera to create photos and stories.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>Amorvi uses the microphone to record video stories with sound.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>Amorvi uses your photo library to choose story photos.</string>
+	<string>Amorvi uses your photo library to choose story photos and videos.</string>
 </dict>
 </plist>

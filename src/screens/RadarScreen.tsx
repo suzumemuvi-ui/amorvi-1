@@ -42,19 +42,21 @@ import {
 } from '../services/radarModes';
 
 import { apiRequest } from '../services/apiClient';
-import { getDeviceLocation } from '../services/deviceLocation';
 
 const { width, height } = Dimensions.get('window');
+const SKOPJE_LOCATION = { latitude: 41.9981, longitude: 21.4254, title: 'Skopje, North Macedonia' };
 
 const RadarScreen = () => {
   const navigation = useNavigation<any>();
-  const { user: authUser, token, updateLocation, logout } = useAuth();
+  const { user: authUser, token, logout, proximityEnabled, setProximityEnabled } = useAuth();
 
   const mapRef = useRef(null);
 
   const [radarMode, setRadarMode] = useState<RadarMode>('love');
   const [showPremium, setShowPremium] = useState(false);
-  const [currentUserIndex, setCurrentUserIndex] = useState(0);
+  const [ringedUserIds, setRingedUserIds] = useState<string[]>([]);
+  const [shieldEnabled, setShieldEnabled] = useState(false);
+  const [safetyBusy, setSafetyBusy] = useState(false);
   const [matchScores, setMatchScores] = useState<
     Record<string, MatchScore>
   >({});
@@ -69,17 +71,26 @@ const RadarScreen = () => {
   >(null);
 
   const [sweepLineHeight, setSweepLineHeight] = useState(100);
-  const [matchedUsers, setMatchedUsers] = useState<string[]>([]);
-  const [notifiedMatches, setNotifiedMatches] = useState<string[]>([]);
 
   const [markerLocation, setMarkerLocation] = useState({
-    latitude: authUser?.location?.latitude ?? 41.9981,
-    longitude: authUser?.location?.longitude ?? 21.4254,
-    title: authUser?.city || 'Skopje',
+    ...SKOPJE_LOCATION,
   });
 
   const [radarLoading, setRadarLoading] = useState(false);
   const [radarError, setRadarError] = useState('');
+
+  useEffect(() => {
+    if (!token) return;
+    apiRequest<any>(token,'/safety').then(result=>setShieldEnabled(Boolean(result.shieldEnabled))).catch(error=>console.warn('Could not load safety settings:',error?.message));
+    apiRequest<any>(token,'/rings').then(result=>setRingedUserIds((result.rings??[]).map((ring:any)=>ring.user?.id).filter(Boolean))).catch(error=>console.warn('Could not load active rings:',error?.message));
+  },[token]);
+
+  useEffect(() => {
+    const location=authUser?.location;
+    if (!proximityEnabled || !location) return;
+    const inMacedonia=location.latitude>=40.85&&location.latitude<=42.36&&location.longitude>=20.45&&location.longitude<=23.05;
+    if (inMacedonia) setMarkerLocation({latitude:location.latitude,longitude:location.longitude,title:authUser?.city||'Skopje'});
+  },[proximityEnabled,authUser?.location?.latitude,authUser?.location?.longitude,authUser?.city]);
 
   /*
    * Current user profile.
@@ -205,59 +216,6 @@ const RadarScreen = () => {
   }, [highMatchCount]);
 
   /*
-   * Fetch location from Nominatim.
-   */
-  const fetchLocationFromNominatim = async (
-    query: string,
-  ) => {
-    try {
-      const response = await fetch(
-        `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(
-          query,
-        )}&format=json&limit=1`,
-        {
-          headers: {
-            'User-Agent': 'AmorviApp/1.0',
-          },
-        },
-      );
-
-      if (!response.ok) {
-        console.warn(
-          `Nominatim API returned status ${response.status}`,
-        );
-        return;
-      }
-
-      const text = await response.text();
-      const data = JSON.parse(text);
-
-      if (
-        data &&
-        Array.isArray(data) &&
-        data.length > 0
-      ) {
-        const {
-          lat,
-          lon,
-          display_name,
-        } = data[0];
-
-        setMarkerLocation({
-          latitude: parseFloat(lat),
-          longitude: parseFloat(lon),
-          title: display_name || query,
-        });
-      }
-    } catch (error) {
-      console.warn(
-        'Could not fetch location from Nominatim, using defaults:',
-        error,
-      );
-    }
-  };
-
-  /*
    * Animation values.
    */
   const ring1Anim = useRef(
@@ -291,13 +249,6 @@ const RadarScreen = () => {
   const sweepGlowAnim = useRef(
     new Animated.Value(0),
   ).current;
-
-  /*
-   * Fetch Skopje location on mount.
-   */
-  useEffect(() => {
-    fetchLocationFromNominatim('Skopje');
-  }, []);
 
   /*
    * Radar animations.
@@ -430,78 +381,55 @@ const RadarScreen = () => {
     setSweepLineHeight(lineHeight);
   }, [nearbyUsers]);
 
-  const currentUser =
-    nearbyUsers[currentUserIndex];
-
-  const handleLike = () => {
-    if (!currentUser) {
-      return;
-    }
-
-    setMatchedUsers(prev =>
-      prev.includes(currentUser.id)
-        ? prev
-        : [...prev, currentUser.id],
-    );
-
-    setCurrentUserIndex(
-      prev =>
-        (prev + 1) %
-        nearbyUsers.length,
-    );
+  const toggleShield = async () => {
+    if (!token || safetyBusy) return;
+    setSafetyBusy(true);
+    try {
+      const next = !shieldEnabled;
+      await apiRequest(token, '/safety/shield', {method:'PATCH',body:JSON.stringify({enabled:next})});
+      setShieldEnabled(next);
+    } catch (error:any) {
+      Alert.alert('Could not update shield',error?.message||'Please try again.');
+    } finally { setSafetyBusy(false); }
   };
 
-  const handleSendMatchNotification = (
-    userId: string,
-  ) => {
-    const user = nearbyUsers.find(
-      candidate => candidate.id === userId,
-    );
-
-    const matchScore =
-      matchScores[userId];
-
-    if (!user || !matchScore) {
-      return;
-    }
-
-    if (notifiedMatches.includes(userId)) {
-      Alert.alert(
-        'Already sent',
-        `${user.name} already received your match notification.`,
-      );
-
-      return;
-    }
-
-    setMatchedUsers(prev =>
-      prev.includes(userId)
-        ? prev
-        : [...prev, userId],
-    );
-
-    setNotifiedMatches(prev => [
-      ...prev,
-      userId,
-    ]);
-
-    Alert.alert(
-      'Match notification sent',
-      `${user.name} will see: "Someone nearby felt a spark with you. You have a ${matchScore.matchPercentage}% match on Amorvi."`,
-    );
+  const toggleProximity = async () => {
+    if (safetyBusy) return;
+    setSafetyBusy(true);
+    try {
+      await setProximityEnabled(!proximityEnabled);
+      if (!proximityEnabled) Alert.alert('Proximity is on','Amorvi will share your live location with the matching service while enabled. Your exact location is never shown to other users.');
+      else setNearbyUsers([]);
+    } catch (error:any) {
+      Alert.alert('Could not update proximity',error?.message||'Please try again.');
+    } finally { setSafetyBusy(false); }
   };
 
-  const handlePass = () => {
-    if (nearbyUsers.length === 0) {
-      return;
-    }
-
-    setCurrentUserIndex(
-      prev =>
-        (prev + 1) %
-        nearbyUsers.length,
-    );
+  const handleRing = async (userId:string) => {
+    if (!token || safetyBusy) return;
+    setSafetyBusy(true);
+    try {
+      if (ringedUserIds.includes(userId)) {
+        await apiRequest(token,`/rings/${userId}`,{method:'DELETE'});
+        setRingedUserIds(ids=>ids.filter(id=>id!==userId));
+        return;
+      }
+      const result=await apiRequest<{matched?:boolean}>(token,`/rings/${userId}`,{method:'POST'});
+      setRingedUserIds(ids=>ids.includes(userId)?ids:[...ids,userId]);
+      if (result.matched) Alert.alert('Mutual alarm match','You both rang each other and are within 10 meters. Chat is now unlocked.');
+      else Alert.alert('Ring sent privately','They will only see an anonymous alert if they are nearby. You will match if they ring you too while you are within 10 meters.');
+    } catch (error:any) {
+      Alert.alert('Could not send ring',error?.message||'Please try again.');
+    } finally { setSafetyBusy(false); }
   };
+
+  const blockUser = (userId:string) => Alert.alert('Block this person?','They will no longer appear nearby or be able to ring you.',[
+    {text:'Cancel',style:'cancel'},
+    {text:'Block',style:'destructive',onPress:()=>{void (async()=>{
+      try { await apiRequest(token!,`/blocks/${userId}`,{method:'POST'});setNearbyUsers(users=>users.filter(item=>item.id!==userId));setSelectedUser(null);setRingedUserIds(ids=>ids.filter(id=>id!==userId)); }
+      catch(error:any){Alert.alert('Could not block user',error?.message||'Please try again.');}
+    })();}},
+  ]);
 
   const handleTravelersSelect = () => {
     const travelerUsers =
@@ -575,25 +503,15 @@ const RadarScreen = () => {
    */
   const loadNearbyUsers = useCallback(async () => {
     if (!token) return;
+    if (!proximityEnabled) {
+      setNearbyUsers([]);
+      setRadarError('Enable proximity presence to discover people nearby.');
+      setRadarLoading(false);
+      return;
+    }
     setRadarLoading(true);
     setRadarError('');
     try {
-      let latitude = authUser?.location?.latitude;
-      let longitude = authUser?.location?.longitude;
-      try {
-        const point = await getDeviceLocation();
-        latitude = point.latitude;
-        longitude = point.longitude;
-        await updateLocation(point.latitude, point.longitude);
-        setMarkerLocation({ latitude: point.latitude, longitude: point.longitude, title: authUser?.city || 'My location' });
-      } catch (locationError) {
-        console.warn('Could not refresh device location:', locationError);
-      }
-      if (latitude == null || longitude == null) {
-        setRadarError('Set your location to find nearby users.');
-        setNearbyUsers([]);
-        return;
-      }
       const result = await apiRequest<{users?:any[]}>(token, '/users/nearby');
       setNearbyUsers((result.users ?? []).map((item:any) => ({
         id:item.id,
@@ -614,9 +532,14 @@ const RadarScreen = () => {
     } finally {
       setRadarLoading(false);
     }
-  }, [token, updateLocation]);
+  }, [token, proximityEnabled]);
 
-  useEffect(() => { loadNearbyUsers(); }, [loadNearbyUsers]);
+  useEffect(() => {
+    if (!proximityEnabled) { setNearbyUsers([]); return; }
+    void loadNearbyUsers();
+    const interval=setInterval(()=>{void loadNearbyUsers();},60_000);
+    return ()=>clearInterval(interval);
+  }, [loadNearbyUsers,proximityEnabled]);
 
   return (
     <View style={styles.container}>
@@ -980,7 +903,7 @@ const RadarScreen = () => {
             <Icon name="map-outline" size={19} color="#FFF" />
             <Text style={styles.waterChipText}>Водно</Text>
           </View>
-          <TouchableOpacity style={styles.locationTarget} onPress={() => fetchLocationFromNominatim('Skopje')}>
+          <TouchableOpacity style={styles.locationTarget} onPress={() => setMarkerLocation(SKOPJE_LOCATION)}>
             <Icon name="locate" size={25} color="#FFF" />
           </TouchableOpacity>
         </View>
@@ -991,6 +914,16 @@ const RadarScreen = () => {
             styles.bottomControls
           }
         >
+          <View style={styles.safetyControls}>
+            <TouchableOpacity disabled={safetyBusy} onPress={toggleProximity} style={[styles.safetyButton,proximityEnabled&&styles.safetyButtonActive]}>
+              <Icon name={proximityEnabled?'radio-button-on':'radio-button-off'} size={17} color="#fff"/>
+              <Text style={styles.safetyButtonText}>{proximityEnabled?'Presence on':'Enable presence'}</Text>
+            </TouchableOpacity>
+            <TouchableOpacity disabled={safetyBusy} onPress={toggleShield} style={[styles.safetyButton,shieldEnabled&&styles.safetyButtonShield]}>
+              <Icon name={shieldEnabled?'shield-checkmark':'shield-outline'} size={17} color="#fff"/>
+              <Text style={styles.safetyButtonText}>{shieldEnabled?'Shield on':'Shield'}</Text>
+            </TouchableOpacity>
+          </View>
           <View
             style={
               styles.radarModeBar
@@ -1242,44 +1175,16 @@ const RadarScreen = () => {
                   </View>
 
                   <TouchableOpacity
-                    style={[
-                      styles.sendMatchButton,
-
-                      notifiedMatches.includes(
-                        selectedUser,
-                      ) &&
-                        styles.sendMatchButtonSent,
-                    ]}
-                    onPress={() =>
-                      handleSendMatchNotification(
-                        selectedUser,
-                      )
-                    }
+                    disabled={safetyBusy}
+                    style={[styles.sendMatchButton,ringedUserIds.includes(selectedUser)&&styles.sendMatchButtonSent]}
+                    onPress={()=>{void handleRing(selectedUser);}}
                     activeOpacity={0.85}
                   >
-                    <Icon
-                      name={
-                        notifiedMatches.includes(
-                          selectedUser,
-                        )
-                          ? 'heart'
-                          : 'heart-outline'
-                      }
-                      size={22}
-                      color="#FFF"
-                    />
-
-                    <Text
-                      style={
-                        styles.sendMatchText
-                      }
-                    >
-                      {notifiedMatches.includes(
-                        selectedUser,
-                      )
-                        ? 'Match sent'
-                        : 'Send match'}
-                    </Text>
+                    <Icon name={ringedUserIds.includes(selectedUser)?'heart':'heart-outline'} size={22} color="#FFF"/>
+                    <Text style={styles.sendMatchText}>{ringedUserIds.includes(selectedUser)?'Cancel ring':'Ring privately'}</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity onPress={()=>blockUser(selectedUser)} style={styles.blockButton}>
+                    <Icon name="ban-outline" size={16} color="#fff"/><Text style={styles.blockButtonText}>Block this person</Text>
                   </TouchableOpacity>
 
                   <View
@@ -1738,6 +1643,12 @@ const styles = StyleSheet.create({
     elevation: 12,
   },
 
+  safetyControls: {flexDirection:'row',gap:7,marginBottom:9},
+  safetyButton: {flex:1,minHeight:34,borderRadius:18,paddingHorizontal:9,flexDirection:'row',alignItems:'center',justifyContent:'center',gap:6,backgroundColor:'rgba(255,255,255,0.12)',borderWidth:1,borderColor:'rgba(255,255,255,0.22)'},
+  safetyButtonActive: {backgroundColor:'rgba(14,166,125,0.72)',borderColor:'rgba(174,255,226,0.7)'},
+  safetyButtonShield: {backgroundColor:'rgba(243,154,29,0.72)',borderColor:'rgba(255,225,167,0.7)'},
+  safetyButtonText: {fontSize:11,color:'#fff',fontWeight:'800'},
+
   radarModeBar: {
     position: 'relative',
     flexDirection: 'row',
@@ -1912,6 +1823,9 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '800',
   },
+
+  blockButton:{alignSelf:'flex-start',marginBottom:8,paddingHorizontal:11,paddingVertical:7,borderRadius:17,backgroundColor:'rgba(27,16,40,0.62)',flexDirection:'row',alignItems:'center',gap:6},
+  blockButtonText:{color:'#fff',fontSize:12,fontWeight:'700'},
 
   distanceSection: {
     flexDirection: 'row',

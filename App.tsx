@@ -19,6 +19,7 @@ import {
 } from './src/context/AuthContextV2';
 import { PostProvider } from './src/context/PostContextV2';
 import { ThemeProvider } from './src/context/ThemeContext';
+import { LanguageProvider } from './src/context/LanguageContext';
 
 function AppContent() {
   const { user, token, isLoading } = useAuth();
@@ -38,15 +39,17 @@ function App() {
   return (
     <AuthProvider>
       <ThemeProvider>
-        <PostProvider>
-          <GestureHandlerRootView style={styles.container}>
-            <SafeAreaProvider>
-              <SafeAreaView style={styles.safeArea} edges={['top']}>
-                <AppContent />
-              </SafeAreaView>
-            </SafeAreaProvider>
-          </GestureHandlerRootView>
-        </PostProvider>
+        <LanguageProvider>
+          <PostProvider>
+            <GestureHandlerRootView style={styles.container}>
+              <SafeAreaProvider>
+                <SafeAreaView style={styles.safeArea} edges={['top']}>
+                  <AppContent />
+                </SafeAreaView>
+              </SafeAreaProvider>
+            </GestureHandlerRootView>
+          </PostProvider>
+        </LanguageProvider>
       </ThemeProvider>
     </AuthProvider>
   );
