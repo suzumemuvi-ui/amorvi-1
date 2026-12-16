@@ -104,67 +104,72 @@ io.on('connection', (socket: SocketWithUser) => {
   userSocketMap.set(userId, roomSockets);
   socket.join(userId);
 
-  socket.on('join_room', (roomId: string) => {
-    socket.join(roomId);
-  });
-
-  socket.on('leave_room', (roomId: string) => {
-    socket.leave(roomId);
-  });
-
-  socket.on('send_message', async (data: { receiverId?: string; content?: string }) => {
+  socket.on('send_message', async (data: { receiverId?: string; content?: string }, acknowledge?: (response: { message?: unknown; error?: string }) => void) => {
     const receiverId = String(data?.receiverId ?? '');
     const content = String(data?.content ?? '').trim();
+    const fail = (error: string) => {
+      socket.emit('message_error', { error });
+      acknowledge?.({ error });
+    };
 
     if (!receiverId || !content) {
-      socket.emit('message_error', { error: 'Receiver and content are required' });
+      fail('Receiver and content are required');
+      return;
+    }
+    if (content.length > 2000) {
+      fail('Message must be 2000 characters or fewer');
       return;
     }
 
-    const database = await readDatabase();
-    const sender = database.users.find(candidate => candidate.id === userId);
-    const receiver = database.users.find(candidate => candidate.id === receiverId);
-    const isAllowedConversation =
-      database.matches.some(match =>
-        (match.userAId === userId && match.userBId === receiverId) ||
-        (match.userAId === receiverId && match.userBId === userId),
-      ) || database.connections.some(connection =>
-        connection.status === 'accepted' &&
-        ((connection.userAId === userId && connection.userBId === receiverId) ||
-          (connection.userAId === receiverId && connection.userBId === userId)),
-      );
+    try {
+      const database = await readDatabase();
+      const sender = database.users.find(candidate => candidate.id === userId);
+      const receiver = database.users.find(candidate => candidate.id === receiverId);
+      const isAllowedConversation =
+        database.matches.some(match =>
+          (match.userAId === userId && match.userBId === receiverId) ||
+          (match.userAId === receiverId && match.userBId === userId),
+        ) || database.connections.some(connection =>
+          connection.status === 'accepted' &&
+          ((connection.userAId === userId && connection.userBId === receiverId) ||
+            (connection.userAId === receiverId && connection.userBId === userId)),
+        );
 
-    if (!sender || !receiver) {
-      socket.emit('message_error', { error: 'Receiver not found' });
-      return;
+      if (!sender || !receiver) {
+        fail('Receiver not found');
+        return;
+      }
+      if (!isAllowedConversation) {
+        fail('You can message only a match or accepted connection');
+        return;
+      }
+
+      const message = {
+        id: createId(),
+        senderId: userId,
+        receiverId,
+        content,
+        read: false,
+        createdAt: new Date().toISOString(),
+      };
+
+      database.messages.push(message);
+      const savedNotification = persistNotification(database, receiverId, {
+        type: 'message',
+        title: 'New message',
+        body: `${sender.name} sent you a message`,
+        data: { senderId: userId, receiverId },
+      });
+      await writeDatabase(database);
+
+      io.to(receiverId).emit('message_received', { message });
+      emitNotification(receiverId, savedNotification);
+      socket.emit('message_sent', { message });
+      acknowledge?.({ message });
+    } catch (error) {
+      console.error('Socket message send failed:', error);
+      fail('Message could not be sent. Please try again.');
     }
-    if (!isAllowedConversation) {
-      socket.emit('message_error', { error: 'You can message only a match or accepted connection' });
-      return;
-    }
-
-    const message = {
-      id: createId(),
-      senderId: userId,
-      receiverId,
-      content,
-      read: false,
-      createdAt: new Date().toISOString(),
-    };
-
-    database.messages.push(message);
-    const notification = {
-      type: 'message',
-      title: 'New message',
-      body: `${sender.name} sent you a message`,
-      data: { senderId: userId, receiverId },
-    };
-    const savedNotification = persistNotification(database, receiverId, notification);
-    await writeDatabase(database);
-
-    io.to(receiverId).emit('message_received', { message });
-    emitNotification(receiverId, savedNotification);
-    socket.emit('message_sent', { message });
   });
 
   socket.on('send_match_notification', async (data: { userId?: string; message?: string }) => {
@@ -1007,6 +1012,7 @@ app.post('/messages', authenticate, async (req: AuthRequest, res, next) => {
     await writeDatabase(database);
 
     io.to(receiver.id).emit('message_received', { message });
+    io.to(req.user!.id).emit('message_sent', { message });
     emitNotification(receiver.id, savedNotification);
 
     res.status(201).json({ message });
