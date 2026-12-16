@@ -637,7 +637,7 @@ function FeedCard({p, post, onChanged}:any) {
 }
 export function ChatsScreen({navigation}:any) { 
   const p=usePalette();
-  const { token } = useAuth();
+  const { token, user: currentUser } = useAuth();
   const [tab,setTab]=useState('All');
   const [query,setQuery]=useState('');
   const [conversations,setConversations]=useState<any[]>([]);
@@ -669,11 +669,31 @@ export function ChatsScreen({navigation}:any) {
     }
   }, [token]);
 
-  useEffect(() => {
-    loadConversations();
-    const interval = setInterval(loadConversations, 5000);
+  useFocusEffect(useCallback(() => {
+    void loadConversations();
+    const interval = setInterval(() => { void loadConversations(); }, 30_000);
     return () => clearInterval(interval);
-  }, [loadConversations]);
+  }, [loadConversations]));
+
+  useEffect(() => {
+    const updateLatestMessage = (message: any, incoming: boolean) => {
+      if (!currentUser?.id || !message?.senderId || !message?.receiverId) return;
+      const peerId = message.senderId === currentUser.id ? message.receiverId : message.senderId;
+      const unreadDelta = incoming && navigation.isFocused() ? 1 : 0;
+      setConversations(current => current.map(item => item.user?.id === peerId ? {
+        ...item,
+        latestMessage: message.content,
+        latestAt: message.createdAt,
+        unread: Math.max(0, Number(item.unread ?? 0) + unreadDelta),
+      } : item).sort((a, b) => String(b.latestAt ?? '').localeCompare(String(a.latestAt ?? ''))));
+    };
+    const unsubscribeReceived = realtimeService.onMessageReceived(({message}) => updateLatestMessage(message, true));
+    const unsubscribeSent = realtimeService.onMessageSent(({message}) => updateLatestMessage(message, false));
+    return () => {
+      unsubscribeReceived();
+      unsubscribeSent();
+    };
+  }, [currentUser?.id, navigation]);
 
   const visible = conversations.filter((item: { user: { name?: string; id?: string }; latestMessage?: string; unread?: number }) => {
     const name = (item.user?.name ?? '').toLowerCase();
@@ -788,6 +808,7 @@ export function ConversationScreen({navigation,route}:any) {
   const [draft, setDraft] = useState('');
   const [messages, setMessages] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
+  const messagesScrollRef = useRef<ScrollView>(null);
 
   const loadMessages = useCallback(async () => {
     if (!token || !user?.id) return;
@@ -797,35 +818,36 @@ export function ConversationScreen({navigation,route}:any) {
       });
       if (!response.ok) return;
       const data = (await response.json()) as { messages?: Array<{ id: string; senderId: string; receiverId: string; content: string; createdAt?: string }> };
-      setMessages(data.messages ?? []);
+      const fetchedMessages = data.messages ?? [];
+      setMessages(current => {
+        const merged = new Map(current.map(message => [message.id, message]));
+        fetchedMessages.forEach(message => merged.set(message.id, message));
+        return [...merged.values()].sort((a, b) => a.createdAt.localeCompare(b.createdAt));
+      });
     } catch (error) {
       console.warn('Could not refresh messages:', error);
     }
   }, [token, user]);
 
-  useEffect(() => {
-    loadMessages();
-  }, [loadMessages]);
+  useFocusEffect(useCallback(() => {
+    void loadMessages();
+    return undefined;
+  }, [loadMessages]));
 
   useEffect(() => {
     if (!token || !user?.id) return;
 
-    const handleIncoming = (payload: { message: any }) => {
-      const incoming = payload.message;
-      if (incoming.senderId !== user.id && incoming.receiverId !== user.id) return;
-      setMessages(prev => {
-        const exists = prev.some(item => item.id === incoming.id);
-        return exists ? prev : [...prev, incoming];
-      });
-    };
-
-    realtimeService.onMessageReceived(handleIncoming);
-    realtimeService.joinRoom(user.id);
-
-    return () => {
-      realtimeService.leaveRoom(user.id);
-    };
-  }, [token, user]);
+    const unsubscribe = realtimeService.onMessageReceived(({message}) => {
+      const isThisConversation =
+        (message.senderId === currentUser?.id && message.receiverId === user.id) ||
+        (message.senderId === user.id && message.receiverId === currentUser?.id);
+      if (!isThisConversation) return;
+      setMessages(previous => previous.some(item => item.id === message.id)
+        ? previous
+        : [...previous, message].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
+    });
+    return unsubscribe;
+  }, [token, user?.id, currentUser?.id]);
 
   const send = async () => {
     const text = draft.trim();
@@ -833,20 +855,29 @@ export function ConversationScreen({navigation,route}:any) {
 
     setLoading(true);
     try {
-      const response = await fetch(buildApiUrl('/messages'), {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({ receiverId: user.id, content: text }),
-      });
-      const result = (await response.json().catch(() => ({}))) as { error?: string; message?: any };
-      if (!response.ok) throw new Error(result?.error || 'Message could not be sent');
-      if (!result.message) throw new Error('Server returned an invalid message response');
-      setMessages(current => current.some(item => item.id === result.message.id) ? current : [...current, result.message]);
+      let sentMessage;
+      if (realtimeService.isConnected()) {
+        sentMessage = await realtimeService.sendMessage(user.id, text);
+      } else {
+        const response = await fetch(buildApiUrl('/messages'), {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${token}`,
+          },
+          body: JSON.stringify({ receiverId: user.id, content: text }),
+        });
+        const result = (await response.json().catch(() => ({}))) as { error?: string; message?: any };
+        if (!response.ok) throw new Error(result?.error || 'Message could not be sent');
+        if (!result.message) throw new Error('Server returned an invalid message response');
+        sentMessage = result.message;
+      }
+      setMessages(current => current.some(item => item.id === sentMessage.id)
+        ? current
+        : [...current, sentMessage].sort((a, b) => a.createdAt.localeCompare(b.createdAt)));
       setDraft('');
     } catch (error: any) {
+      await loadMessages();
       Alert.alert('Message not sent', error?.message || 'Check your connection and try again.');
     } finally {
       setLoading(false);
@@ -860,7 +891,7 @@ export function ConversationScreen({navigation,route}:any) {
       <View style={{ flex: 1 }}><Text style={[s.chatName, { color: p.text }]}>{user?.name ?? 'Conversation'}</Text><Text style={[s.sub, { color: '#00a935', marginTop: 0 }]}>Online</Text></View>
       <TouchableOpacity hitSlop={12} onPress={() => Alert.alert('Voice calls unavailable', 'This app is not connected to a voice-calling service yet.')}><Icon name="call-outline" size={24} color={pink}/></TouchableOpacity>
     </View>
-    <ScrollView style={{ flex: 1 }} contentContainerStyle={s.messageList}>
+    <ScrollView ref={messagesScrollRef} style={{ flex: 1 }} contentContainerStyle={s.messageList} onContentSizeChange={() => messagesScrollRef.current?.scrollToEnd({animated:true})}>
       {messages.map((message: any) => {
         const mine = message.senderId === currentUser?.id;
         return <View key={message.id} style={[s.messageRow, mine ? s.messageMine : s.messageTheirs]}>
