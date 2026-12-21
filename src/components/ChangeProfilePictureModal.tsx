@@ -122,7 +122,7 @@ export const ChangeProfilePictureModal: React.FC<
           <View style={styles.optionsContainer}>
             <TouchableOpacity style={styles.option} onPress={handleCamera}>
               <LinearGradient
-                colors={['#FF6B9D', '#FF1493']}
+                colors={['#bd2638', '#9f2035']}
                 style={styles.optionIcon}
               >
                 <Icon name="camera" size={32} color="#FFF" />
@@ -132,7 +132,7 @@ export const ChangeProfilePictureModal: React.FC<
 
             <TouchableOpacity style={styles.option} onPress={handleGallery}>
               <LinearGradient
-                colors={['#2196F3', '#00BCD4']}
+                colors={['#9f2035', '#762333']}
                 style={styles.optionIcon}
               >
                 <Icon name="images" size={32} color="#FFF" />

@@ -252,7 +252,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
 
   return (
     <LinearGradient
-      colors={['#2E103C', '#180B28', '#220E36']}
+      colors={['#321a25', '#261a22', '#321a25']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.gradientBackground}
@@ -305,7 +305,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
             >
               <TouchableOpacity style={styles.storyItem} onPress={openAddStory} activeOpacity={0.8}>
                 <LinearGradient
-                  colors={['#FF7EB9', '#FF2E93']}
+                  colors={['#d66a72', '#a91f35']}
                   style={styles.addStoryCircle}
                 >
                   <Icon name="add" size={28} color="#FFF" />
@@ -321,7 +321,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
                   activeOpacity={0.85}
                 >
                   <LinearGradient
-                    colors={['#FF2E93', '#8B5CF6']}
+                    colors={['#a91f35', '#762333']}
                     style={styles.storyRing}
                   >
                     <Image source={{ uri: item.avatar }} style={styles.storyAvatar} />
@@ -368,7 +368,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
                     <Icon
                       name={post.likedByCurrentUser ? 'heart' : 'heart-outline'}
                       size={22}
-                      color={post.likedByCurrentUser ? '#FF4D8D' : '#fff'}
+                      color={post.likedByCurrentUser ? '#bd2638' : '#fff'}
                     />
                   </Animated.View>
                   <Text style={styles.actionText}>{post.likes}</Text>
@@ -443,7 +443,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
 
               <TouchableOpacity onPress={handlePublishStory} activeOpacity={0.85}>
                 <LinearGradient
-                  colors={['#FF2E93', '#8B5CF6']}
+                  colors={['#a91f35', '#762333']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.submitButton}
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerLabel: {
-    color: '#FF9DBF',
+    color: '#e08085',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -555,14 +555,14 @@ const styles = StyleSheet.create({
     fontWeight: '800',
   },
   headerBadge: {
-    backgroundColor: 'rgba(255, 46, 147, 0.25)',
+    backgroundColor: 'rgba(169, 31, 53, 0.25)',
     borderRadius: 14,
     width: 40,
     height: 40,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#FF2F7D',
+    borderColor: '#b5263b',
   },
   headerActions: {
     flexDirection: 'row',
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#FF2F7D',
+    backgroundColor: '#b5263b',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
-    shadowColor: '#FF2E93',
+    shadowColor: '#a91f35',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 31,
     borderWidth: 2,
-    borderColor: '#180B28',
+    borderColor: '#261a22',
   },
   storyLabel: {
     color: '#FFF',
@@ -708,12 +708,12 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
     paddingVertical: 7,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 99, 162, 0.18)',
+    backgroundColor: 'rgba(189, 38, 56, 0.18)',
     borderWidth: 1,
-    borderColor: 'rgba(255, 117, 177, 0.45)',
+    borderColor: 'rgba(224, 128, 133, 0.45)',
   },
   interestedButtonText: {
-    color: '#FF9DBF',
+    color: '#e08085',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   commentAuthor: {
-    color: '#FF9DBF',
+    color: '#e08085',
     fontWeight: '700',
     fontSize: 12,
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.72)',
   },
   storyModalCard: {
-    backgroundColor: '#210D35',
+    backgroundColor: '#321a25',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   presetThumbSelected: {
-    borderColor: '#FF2E93',
+    borderColor: '#a91f35',
   },
   presetThumb: {
     width: '100%',
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: 13,
     borderRadius: 14,
-    backgroundColor: '#FF4D8D',
+    backgroundColor: '#bd2638',
     alignItems: 'center',
     marginBottom: 12,
   },

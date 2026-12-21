@@ -41,8 +41,8 @@ const MapScreen = () => {
           <Circle
             center={{ latitude: defaultLat, longitude: defaultLng }}
             radius={500}
-            strokeColor="rgba(255, 107, 157, 0.5)"
-            fillColor="rgba(255, 107, 157, 0.1)"
+            strokeColor="rgba(189, 38, 56, 0.5)"
+            fillColor="rgba(189, 38, 56, 0.1)"
             strokeWidth={2}
           />
 
@@ -50,7 +50,7 @@ const MapScreen = () => {
           <Marker coordinate={{ latitude: defaultLat, longitude: defaultLng }}>
             <View style={styles.currentUserMarker}>
               <LinearGradient
-                colors={['#FF6B9D', '#FF1493']}
+                colors={['#bd2638', '#9f2035']}
                 style={styles.currentUserGradient}
               >
                 <Icon name="heart" size={24} color="#FFF" />
@@ -77,7 +77,7 @@ const MapScreen = () => {
                     style={styles.markerImage}
                   />
                   <View style={styles.markerHeart}>
-                    <Icon name="heart" size={12} color="#FF6B9D" />
+                    <Icon name="heart" size={12} color="#bd2638" />
                   </View>
                 </View>
               </Marker>
@@ -89,7 +89,7 @@ const MapScreen = () => {
       {/* Bottom Floating Information Panel */}
       <View style={styles.bottomCard}>
         <View style={styles.addressContainer}>
-          <Icon name="location" size={20} color="#FF6B9D" />
+          <Icon name="location" size={20} color="#bd2638" />
           <Text style={styles.addressText}>240 Fisher Rd</Text>
         </View>
 
@@ -105,7 +105,7 @@ const MapScreen = () => {
       <View style={styles.bottomNav}>
         <TouchableOpacity style={styles.navIcon}><Icon name="flash" size={24} color="#000" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="camera" size={24} color="#000" /></TouchableOpacity>
-        <TouchableOpacity style={styles.navIcon}><Icon name="globe" size={24} color="#FF6B9D" /></TouchableOpacity>
+        <TouchableOpacity style={styles.navIcon}><Icon name="globe" size={24} color="#bd2638" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="apps" size={24} color="#000" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="person" size={24} color="#000" /></TouchableOpacity>
       </View>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 3,
     borderColor: '#FFF',
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 10,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#FF6B9D',
+    borderColor: '#bd2638',
   },
   bottomCard: {
     position: 'absolute',

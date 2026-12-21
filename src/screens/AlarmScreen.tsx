@@ -165,7 +165,7 @@ const AlarmScreen = () => {
 
   return (
     <LinearGradient
-      colors={['#4DD0E1', '#81D4FA', '#FFB6C1', '#FFCCCB']}
+      colors={['#762333', '#a91f35', '#d66a72', '#f1b0a8']}
       style={styles.container}
     >
       <StatusBar barStyle="light-content" />
@@ -225,7 +225,7 @@ const AlarmScreen = () => {
               >
                 <View style={styles.userPin}>
                   <LinearGradient
-                    colors={['#FF6B9D', '#FF1493']}
+                    colors={['#bd2638', '#9f2035']}
                     style={styles.userAvatarGradient}
                   >
                     <Icon name="heart" size={20} color="#FFF" />
@@ -239,7 +239,7 @@ const AlarmScreen = () => {
           {/* Center Heart */}
           <View style={styles.radarCenter}>
             <LinearGradient
-              colors={['#FF6B9D', '#FF1493']}
+              colors={['#bd2638', '#9f2035']}
               style={styles.centerHeart}
             >
               <Icon name="heart" size={40} color="#FFF" />
@@ -354,7 +354,7 @@ const styles = StyleSheet.create({
     width: 130,
     height: 260,
     borderLeftWidth: 2,
-    borderLeftColor: 'rgba(255, 107, 157, 0.6)',
+    borderLeftColor: 'rgba(189, 38, 56, 0.6)',
   },
   userPinContainer: {
     position: 'absolute',
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FFF',
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 8,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderRadius: 35,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 20,
@@ -431,7 +431,7 @@ const styles = StyleSheet.create({
     width: 32,
     height: 32,
     borderRadius: 16,
-    backgroundColor: 'rgba(255, 107, 157, 0.6)',
+    backgroundColor: 'rgba(189, 38, 56, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 12,
@@ -489,17 +489,17 @@ const styles = StyleSheet.create({
     width: 120,
     height: 120,
     borderRadius: 60,
-    backgroundColor: 'rgba(255, 107, 157, 0.6)',
+    backgroundColor: 'rgba(189, 38, 56, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
     elevation: 10,
   },
   heartActive: {
-    backgroundColor: 'rgba(255, 20, 147, 0.8)',
+    backgroundColor: 'rgba(169, 31, 53, 0.8)',
     shadowOpacity: 0.8,
     shadowRadius: 30,
   },

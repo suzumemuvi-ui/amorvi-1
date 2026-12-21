@@ -219,7 +219,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
             >
               {story && (
                 <LinearGradient
-                  colors={['#FF6B9D', '#FF1493', '#9C27B0']}
+                  colors={['#bd2638', '#9f2035', '#762333']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 1 }}
                   style={styles.storyRing}
@@ -282,7 +282,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
             onPress={() => setShowStoryModal(true)}
           >
             <LinearGradient
-              colors={['#FF6B9D', '#FF1493']}
+              colors={['#bd2638', '#9f2035']}
               style={styles.actionButtonGradient}
             >
               <Icon name="add-outline" size={24} color="#FFF" />
@@ -347,7 +347,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
             {userData.additionalInfo.length > 0 ? (
               userData.additionalInfo.map((item, index) => (
                 <View key={index} style={styles.infoListItem}>
-                  <Icon name="star" size={16} color="#FF1493" />
+                  <Icon name="star" size={16} color="#9f2035" />
                   <Text style={styles.infoListText}>{item}</Text>
                 </View>
               ))
@@ -363,7 +363,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
             <Text style={styles.sectionTitle}>Albums</Text>
             <TouchableOpacity onPress={() => setShowAddAlbumModal(true)}>
               <LinearGradient
-                colors={['#FF6B9D', '#FF1493']}
+                colors={['#bd2638', '#9f2035']}
                 style={styles.addAlbumButton}
               >
                 <Icon name="add" size={20} color="#FFF" />
@@ -389,7 +389,7 @@ const ProfileScreen = ({ navigation }: { navigation?: any }) => {
                   style={styles.deleteAlbumItemButton}
                   onPress={() => handleDeleteAlbumItem(index)}
                 >
-                  <Icon name="trash-outline" size={16} color="#FF6B9D" />
+                  <Icon name="trash-outline" size={16} color="#bd2638" />
                 </TouchableOpacity>
               </View>
             ))}
@@ -531,7 +531,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 0,
     right: 0,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     width: 36,
     height: 36,
     borderRadius: 18,
@@ -600,7 +600,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     borderRadius: 30,
     gap: 8,
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -665,10 +665,10 @@ const styles = StyleSheet.create({
   chip: {
     paddingVertical: 8,
     paddingHorizontal: 14,
-    backgroundColor: '#FFF0F6',
+    backgroundColor: '#f7e6e4',
     borderRadius: 20,
     borderWidth: 1,
-    borderColor: '#FFDAE6',
+    borderColor: '#f0e6e3',
   },
   chipText: {
     color: '#C2185B',

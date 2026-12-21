@@ -48,11 +48,11 @@ export default function TabNavigator() {
   const { t } = useLanguage();
   const inactive = 'rgba(255,255,255,0.82)';
   const icon = (name: string) => ({ color, size }: any) => <Icon name={name} size={size} color={color}/>;
-  return <Tab.Navigator screenOptions={{ headerShown:false, tabBarStyle:{ backgroundColor:'#201744', borderTopWidth:0, height:82, paddingTop:7, elevation:0 }, tabBarBackground:()=> <LinearGradient colors={['rgba(39,24,78,0.88)','rgba(22,21,69,0.94)']} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,marginHorizontal:13,marginBottom:5,borderRadius:29,borderWidth:1,borderColor:'rgba(255,255,255,0.25)'}} />, tabBarActiveTintColor:'#ff4da9', tabBarInactiveTintColor:inactive, tabBarLabelStyle:{fontSize:11,fontWeight:'700'} }}>
+  return <Tab.Navigator screenOptions={{ headerShown:false, tabBarStyle:{ backgroundColor:'#301b22', borderTopWidth:0, height:82, paddingTop:7, elevation:0 }, tabBarBackground:()=> <LinearGradient colors={['rgba(84,29,42,0.96)','rgba(39,25,31,0.98)']} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,marginHorizontal:13,marginBottom:5,borderRadius:29,borderWidth:1,borderColor:'rgba(255,235,230,0.22)'}} />, tabBarActiveTintColor:'#ef9290', tabBarInactiveTintColor:inactive, tabBarLabelStyle:{fontSize:11,fontWeight:'700'} }}>
     <Tab.Screen name="Home" component={HomeStack} options={{tabBarLabel:t('Home'),tabBarIcon:icon('home-outline')}}/>
     <Tab.Screen name="Amorvi" component={AmorviScreen} options={{tabBarLabel:t('Amorvi'),tabBarIcon:icon('flame-outline')}}/>
     <Tab.Screen name="Radar" component={RadarScreen} options={{tabBarLabel:t('Radar'),tabBarIcon:icon('radio-button-on-outline')}}/>
-    <Tab.Screen name="Chats" component={ChatStack} options={{tabBarLabel:t('Chats'),tabBarIcon:icon('chatbubble-outline'), tabBarBadge:'3', tabBarBadgeStyle:{backgroundColor:'#ff075b',color:'#fff',fontSize:10}}}/>
+    <Tab.Screen name="Chats" component={ChatStack} options={{tabBarLabel:t('Chats'),tabBarIcon:icon('chatbubble-outline'), tabBarBadge:'3', tabBarBadgeStyle:{backgroundColor:'#bd2638',color:'#fff',fontSize:10}}}/>
     <Tab.Screen name="Profile" component={ProfileStack} options={{tabBarLabel:t('Profile'),tabBarIcon:icon('person-outline')}}/>
   </Tab.Navigator>;
 }

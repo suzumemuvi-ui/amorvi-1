@@ -326,7 +326,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-        colors={['#FF6B9D', '#C06C84', '#6C5B7B', '#2D1B3D']}
+        colors={['#bd2638', '#762333', '#321a25', '#321a25']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -343,7 +343,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
             {/* Logo Section */}
             <View style={styles.logoSection}>
               <LinearGradient
-                colors={['#FF6B9D', '#FF1493']}
+                colors={['#bd2638', '#9f2035']}
                 style={styles.heartContainer}
               >
                 <View>
@@ -639,7 +639,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
                 disabled={loading}
               >
                 <LinearGradient
-                  colors={['#FF6B9D', '#FF1493']}
+                  colors={['#bd2638', '#9f2035']}
                   style={styles.buttonGradient}
                 >
                   <Text style={styles.authButtonText}>
@@ -913,7 +913,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.24)',
   },
   hobbyChipSelected: {
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     borderColor: '#FFF',
   },
   hobbyChipText: {
@@ -1039,7 +1039,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   calendarModal: {
-    backgroundColor: '#2D1B3D',
+    backgroundColor: '#321a25',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
@@ -1086,7 +1086,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   calendarDaySelected: {
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     borderRadius: 999,
   },
   calendarDayDisabled: {

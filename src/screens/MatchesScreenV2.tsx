@@ -43,7 +43,7 @@ export default function MatchesScreen({ userId, onNavigateToChat }: any) {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#FF006E" />;
+  if (loading) return <ActivityIndicator size="large" color="#bd2638" />;
 
   return (
     <ScrollView style={styles.container}>
@@ -79,7 +79,7 @@ export default function MatchesScreen({ userId, onNavigateToChat }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#1a1a1a' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#FF006E', margin: 16 },
+  title: { fontSize: 20, fontWeight: 'bold', color: '#bd2638', margin: 16 },
   matchCard: {
     flexDirection: 'row',
     backgroundColor: '#2a2a2a',
@@ -94,6 +94,6 @@ const styles = StyleSheet.create({
   matchName: { fontSize: 16, fontWeight: 'bold', color: '#fff' },
   matchBio: { fontSize: 12, color: '#999', marginTop: 4 },
   matchedTime: { fontSize: 11, color: '#666', marginTop: 4 },
-  arrow: { fontSize: 18, color: '#FF006E' },
+  arrow: { fontSize: 18, color: '#bd2638' },
   empty: { color: '#999', textAlign: 'center', marginTop: 40, fontSize: 14 },
 });

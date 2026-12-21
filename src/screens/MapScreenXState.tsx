@@ -116,7 +116,7 @@ const MapScreenXState = () => {
     return (
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#FF6B9D" />
+          <ActivityIndicator size="large" color="#bd2638" />
           <Text style={styles.loadingText}>Loading nearby users...</Text>
         </View>
       </View>
@@ -174,7 +174,7 @@ const MapScreenXState = () => {
             <Marker
               coordinate={userLocation}
               title="You"
-              pinColor="#FF6B9D"
+              pinColor="#bd2638"
             >
               <View style={styles.userMarker}>
                 <Icon name="person" size={16} color="#fff" />
@@ -186,8 +186,8 @@ const MapScreenXState = () => {
               <Circle
                 center={userLocation}
                 radius={context.radarRadius}
-                fillColor="rgba(255, 107, 157, 0.1)"
-                strokeColor="rgba(255, 107, 157, 0.3)"
+                fillColor="rgba(189, 38, 56, 0.1)"
+                strokeColor="rgba(189, 38, 56, 0.3)"
                 strokeWidth={2}
               />
             )}
@@ -207,7 +207,7 @@ const MapScreenXState = () => {
                   style={styles.userMarker}
                   onPress={() => handleNearbyUserTap(user.userId)}
                 >
-                  <Icon name="heart" size={16} color="#FF69B4" />
+                  <Icon name="heart" size={16} color="#c84b57" />
                 </TouchableOpacity>
               </Marker>
             ))}
@@ -310,7 +310,7 @@ const MapScreenXState = () => {
             onPress={handleRefresh}
             disabled={isLoading}
           >
-            <Icon name="refresh" size={24} color="#FF6B9D" />
+            <Icon name="refresh" size={24} color="#bd2638" />
           </TouchableOpacity>
         </View>
 
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     top: height / 2 - 20,
     left: width / 2 - 20,
     pointerEvents: 'none',
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#2D1B3D',
+    color: '#321a25',
   },
   statusIndicator: {
     padding: 4,
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   radiusButtonActive: {
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
   },
   radiusButtonText: {
     fontSize: 12,
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 16,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 8,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     left: 12,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,

@@ -582,9 +582,9 @@ const RadarScreen = () => {
       <LinearGradient
         pointerEvents="box-none"
         colors={[
-          'rgba(255, 82, 164, 0.27)',
+          'rgba(169, 31, 53, 0.27)',
           'rgba(95, 74, 154, 0.18)',
-          'rgba(255, 107, 157, 0.22)',
+          'rgba(189, 38, 56, 0.22)',
         ]}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
@@ -815,9 +815,9 @@ const RadarScreen = () => {
             (zone, idx) => {
               const colors = [
                 '#4CAF50',
-                '#2196F3',
+                '#9f2035',
                 '#FF9800',
-                '#9C27B0',
+                '#762333',
               ];
 
               const color =
@@ -1053,7 +1053,7 @@ const RadarScreen = () => {
             }
           >
             <LinearGradient
-              colors={['#FF4F96', '#D52FCB', '#7850FF']}
+              colors={['#d94b58', '#a91f35', '#762333']}
               start={{ x: 0, y: 0.5 }}
               end={{ x: 1, y: 0.5 }}
               style={styles.travelersGradient}
@@ -1195,7 +1195,7 @@ const RadarScreen = () => {
                     <Icon
                       name="location"
                       size={16}
-                      color="#FF6B9D"
+                      color="#bd2638"
                     />
 
                     <Text
@@ -1324,7 +1324,7 @@ const RadarScreen = () => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#6C5B7B',
+    backgroundColor: '#321a25',
   },
 
   fullMap: {
@@ -1354,7 +1354,7 @@ const styles = StyleSheet.create({
     width: 46,
     height: 46,
     borderRadius: 23,
-    backgroundColor: 'rgba(255,107,157,0.95)',
+    backgroundColor: 'rgba(189,38,56,0.95)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1406,8 +1406,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     width: 2,
     backgroundColor:
-      'rgba(255, 107, 157, 0.8)',
-    shadowColor: '#FF6B9D',
+      'rgba(189, 38, 56, 0.8)',
+    shadowColor: '#bd2638',
     shadowOffset: {
       width: 0,
       height: 0,
@@ -1470,12 +1470,12 @@ const styles = StyleSheet.create({
     borderRadius: 66,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: {
       width: 0,
       height: 4,
     },
-    backgroundColor: 'rgba(255, 51, 139, 0.52)',
+    backgroundColor: 'rgba(169, 31, 53, 0.52)',
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.48)',
     shadowOpacity: 0.55,
@@ -1514,7 +1514,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.4,
     borderColor: 'rgba(255,255,255,0.48)',
     backgroundColor: 'rgba(62,42,93,0.70)',
-    shadowColor: '#ff77c8',
+    shadowColor: '#e08085',
     shadowOpacity: 0.3,
     shadowRadius: 18,
     elevation: 10,
@@ -1547,7 +1547,7 @@ const styles = StyleSheet.create({
     borderRadius: 30,
     borderWidth: 1,
     borderColor: 'rgba(255,255,255,0.3)',
-    backgroundColor: '#39284F',
+    backgroundColor: '#4b202d',
   },
 
   premiumIcon: {
@@ -1556,7 +1556,7 @@ const styles = StyleSheet.create({
     borderRadius: 32,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: 'rgba(255,79,150,0.65)',
+    backgroundColor: 'rgba(169,31,53,0.65)',
     marginBottom: 16,
   },
 
@@ -1580,7 +1580,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingVertical: 13,
     borderRadius: 24,
-    backgroundColor: '#F52E8A',
+    backgroundColor: '#bd2638',
   },
 
   premiumCloseText: {
@@ -1637,7 +1637,7 @@ const styles = StyleSheet.create({
     borderWidth: 1.2,
     borderColor: 'rgba(255,255,255,0.34)',
     backgroundColor: 'rgba(43,35,73,0.83)',
-    shadowColor: '#ff68bb',
+    shadowColor: '#d96a76',
     shadowOpacity: 0.36,
     shadowRadius: 20,
     elevation: 12,
@@ -1665,7 +1665,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderRadius: 34,
-    backgroundColor: '#D22FCE',
+    backgroundColor: '#9f2035',
     borderWidth: 1.2,
     borderColor: 'rgba(255,255,255,0.55)',
     gap: 10,
@@ -1706,18 +1706,18 @@ const styles = StyleSheet.create({
     width: 9,
     height: 9,
     borderRadius: 5,
-    backgroundColor: '#FF5BA6',
-    shadowColor: '#FF5BA6',
+    backgroundColor: '#c84b57',
+    shadowColor: '#c84b57',
     shadowOpacity: 0.9,
     shadowRadius: 6,
     elevation: 5,
   },
 
   modeButtonActive: {
-    backgroundColor: '#F52E8A',
+    backgroundColor: '#bd2638',
     borderWidth: 2,
     borderColor: 'rgba(255,255,255,0.42)',
-    shadowColor: '#ff398e',
+    shadowColor: '#ad263b',
     shadowOpacity: 0.55,
     shadowRadius: 12,
     elevation: 8,
@@ -1749,7 +1749,7 @@ const styles = StyleSheet.create({
     height: 40,
     borderRadius: 20,
     backgroundColor:
-      'rgba(255, 107, 157, 0.8)',
+      'rgba(189, 38, 56, 0.8)',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -1799,12 +1799,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: 8,
-    backgroundColor: '#FF6B9D',
+    backgroundColor: '#bd2638',
     borderRadius: 22,
     paddingHorizontal: 16,
     paddingVertical: 10,
     marginBottom: 4,
-    shadowColor: '#FF6B9D',
+    shadowColor: '#bd2638',
     shadowOffset: {
       width: 0,
       height: 4,
@@ -1815,7 +1815,7 @@ const styles = StyleSheet.create({
   },
 
   sendMatchButtonSent: {
-    backgroundColor: '#C06C84',
+    backgroundColor: '#762333',
   },
 
   sendMatchText: {
@@ -1842,7 +1842,7 @@ const styles = StyleSheet.create({
   reasonsTitle: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#FF6B9D',
+    color: '#bd2638',
     marginBottom: 6,
   },
 
@@ -1862,7 +1862,7 @@ const styles = StyleSheet.create({
   matchPercentageText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#FF6B9D',
+    color: '#bd2638',
     textAlign: 'center',
   },
 

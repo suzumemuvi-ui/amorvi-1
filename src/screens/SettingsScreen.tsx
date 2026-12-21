@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import {
   View,
   Text,
+  Image,
   StyleSheet,
   ScrollView,
   TouchableOpacity,
@@ -28,6 +29,9 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
   const { dark, toggleTheme } = useTheme();
   const { language, setLanguage, t } = useLanguage();
   const [showLanguagePicker, setShowLanguagePicker] = useState(false);
+  const [profileImageFailed, setProfileImageFailed] = useState(false);
+  const profileImage = user?.images?.find(image => typeof image === 'string' && image.trim().length > 0);
+  useEffect(() => setProfileImageFailed(false), [profileImage]);
   const palette = dark
     ? { bg: '#07131d', surface: '#10202d', text: '#f8f9fc', muted: '#b4bdc8', line: '#223342' }
     : { bg: '#f5f6fa', surface: '#ffffff', text: '#17182a', muted: '#6d7287', line: '#e7e8ef' };
@@ -125,7 +129,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={palette.bg} />
 
       <LinearGradient
-        colors={dark ? ['#7A2A78', '#381F69', '#07131d'] : ['#F56FB3', '#A56ADF', '#EEEAFB']}
+        colors={dark ? ['#762333', '#4b202d', '#07131d'] : ['#bd2638', '#762333', '#eeeafb']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={settingsUi.header}
@@ -156,7 +160,15 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
 
       <View style={[settingsUi.profileCard, { backgroundColor: palette.surface, borderColor: palette.line }]}>
         <View style={settingsUi.profileInfo}>
-          <Icon name="person-circle" size={60} color={palette.muted} style={settingsUi.profileIcon} />
+          {profileImage && !profileImageFailed ? (
+            <Image
+              source={{ uri: profileImage }}
+              style={settingsUi.profileAvatar}
+              onError={() => setProfileImageFailed(true)}
+            />
+          ) : (
+            <Icon name="person-circle" size={60} color={palette.muted} style={settingsUi.profileIcon} />
+          )}
           <View style={settingsUi.profileText}>
             <Text style={[settingsUi.profileName, { color: palette.text }]}>{t('Hello, {name}', { name: user?.name || 'User' })}</Text>
             <Text style={[settingsUi.profileEmail, { color: palette.muted }]}>{user?.email}</Text>
@@ -168,7 +180,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
           onPress={() => navigation?.navigate('EditProfile')}
           activeOpacity={0.8}
         >
-          <Icon name="create-outline" size={16} color="#C43B8C" />
+          <Icon name="create-outline" size={16} color="#9f2035" />
           <Text style={settingsUi.editProfileText}>{t('Edit Profile')}</Text>
         </TouchableOpacity>
       </View>
@@ -181,8 +193,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('PREFERENCES')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <View style={settingsUi.settingRow}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#FFF0F7' }]}>
-              <Icon name="notifications" size={21} color="#EF3E93" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
+              <Icon name="notifications" size={21} color="#bd2638" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('Notifications')}</Text>
@@ -191,7 +203,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             <Switch
               value={settings.notificationsEnabled}
               onValueChange={handleToggleNotifications}
-              trackColor={{ false: '#D8DAE5', true: '#F06DA8' }}
+              trackColor={{ false: '#D8DAE5', true: '#bd2638' }}
               thumbColor="#FFF"
             />
           </View>
@@ -199,8 +211,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
           <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
 
           <View style={settingsUi.settingRow}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#EEF2FF' }]}>
-              <Icon name="chatbubble" size={20} color="#7B73D9" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
+              <Icon name="chatbubble" size={20} color="#762333" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('New messages')}</Text>
@@ -209,7 +221,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             <Switch
               value={settings.newMessagesEnabled}
               onValueChange={handleToggleMessages}
-              trackColor={{ false: '#D8DAE5', true: '#F06DA8' }}
+              trackColor={{ false: '#D8DAE5', true: '#bd2638' }}
               thumbColor="#FFF"
             />
           </View>
@@ -218,8 +230,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('ACCOUNT & PRIVACY')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <TouchableOpacity style={settingsUi.settingRow} onPress={() => navigation?.navigate('Account')}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#F4EDFF' }]}>
-              <Icon name="person-circle" size={21} color="#8E63D8" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
+              <Icon name="person-circle" size={21} color="#762333" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('Account')}</Text>
@@ -258,8 +270,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('SUPPORT')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Help & Support')}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#EAF4FF' }]}>
-              <Icon name="help-circle" size={21} color="#4D91D8" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#f0e6e3' }]}>
+              <Icon name="help-circle" size={21} color="#9f2035" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('Help & Support')}</Text>
@@ -282,7 +294,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
 
         <TouchableOpacity style={settingsUi.logoutButton} onPress={handleLogOut} activeOpacity={0.85}>
           <LinearGradient
-            colors={['#F052A1', '#A858E8']}
+            colors={['#bd2638', '#762333']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={settingsUi.logoutGradient}
@@ -300,7 +312,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             {([{ code: 'en', label: 'English' }, { code: 'mk', label: 'Macedonian' }] as const).map(option => (
               <TouchableOpacity key={option.code} style={[settingsUi.languageOption, { borderColor: palette.line }]} onPress={() => chooseLanguage(option.code)}>
                 <Text style={[settingsUi.languageOptionText, { color: palette.text }]}>{t(option.label)}</Text>
-                {language === option.code && <Icon name="checkmark-circle" size={22} color="#EF3E93" />}
+                {language === option.code && <Icon name="checkmark-circle" size={22} color="#bd2638" />}
               </TouchableOpacity>
             ))}
             <TouchableOpacity onPress={() => setShowLanguagePicker(false)} style={settingsUi.languageCancel}>
@@ -375,6 +387,13 @@ const settingsUi = StyleSheet.create({
   profileIcon: {
     marginRight: 14,
   },
+  profileAvatar: {
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    marginRight: 14,
+    backgroundColor: '#f7e6e4',
+  },
   profileText: {
     flex: 1,
   },
@@ -387,7 +406,7 @@ const settingsUi = StyleSheet.create({
     marginTop: 3,
   },
   editProfileButton: {
-    backgroundColor: '#FFF0F7',
+    backgroundColor: '#f7e6e4',
     height: 34,
     flexDirection: 'row',
     alignItems: 'center',
@@ -401,7 +420,7 @@ const settingsUi = StyleSheet.create({
   editProfileText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#C43B8C',
+    color: '#9f2035',
   },
   scroll: {
     flex: 1,
@@ -470,7 +489,7 @@ const settingsUi = StyleSheet.create({
   languageOption: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
   languageOptionText: { fontSize: 16, fontWeight: '600' },
   languageCancel: { alignSelf: 'flex-end', marginTop: 16, paddingHorizontal: 8, paddingVertical: 6 },
-  languageCancelText: { color: '#EF3E93', fontWeight: '800', fontSize: 15 },
+  languageCancelText: { color: '#bd2638', fontWeight: '800', fontSize: 15 },
   logoutButton: {
     marginTop: 12,
     marginBottom: 16,

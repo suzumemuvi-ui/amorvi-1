@@ -206,7 +206,7 @@ export const EditProfileModal: React.FC<EditProfileModalProps> = ({
             </TouchableOpacity>
             <TouchableOpacity onPress={handleSave}>
               <LinearGradient
-                colors={['#FF6B9D', '#FF1493']}
+                colors={['#bd2638', '#9f2035']}
                 style={styles.saveButton}
               >
                 <Text style={styles.saveButtonText}>Save Changes</Text>

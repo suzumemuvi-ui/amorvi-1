@@ -52,7 +52,7 @@ export default function ConnectionsScreen({ userId, onNavigateToChat }: any) {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#8B5CF6" />;
+  if (loading) return <ActivityIndicator size="large" color="#762333" />;
 
   return (
     <ScrollView style={styles.container}>
@@ -86,7 +86,7 @@ export default function ConnectionsScreen({ userId, onNavigateToChat }: any) {
 
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: '#1a1a1a' },
-  title: { fontSize: 20, fontWeight: 'bold', color: '#8B5CF6', margin: 16 },
+  title: { fontSize: 20, fontWeight: 'bold', color: '#762333', margin: 16 },
   connCard: {
     flexDirection: 'row',
     backgroundColor: '#2a2a2a',
@@ -101,6 +101,6 @@ const styles = StyleSheet.create({
   connName: { fontSize: 16, fontWeight: 'bold', color: '#fff' },
   connBio: { fontSize: 12, color: '#999', marginTop: 4 },
   connectedTime: { fontSize: 11, color: '#666', marginTop: 4 },
-  arrow: { fontSize: 18, color: '#8B5CF6' },
+  arrow: { fontSize: 18, color: '#762333' },
   empty: { color: '#999', textAlign: 'center', marginTop: 40, fontSize: 14 },
 });
