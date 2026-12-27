@@ -132,11 +132,20 @@ export const AuthProvider = ({
           (global as any).userToken = savedToken;
 
           try {
-            const res = await fetch(`${API_URL}/me`, {
-              headers: {
-                Authorization: `Bearer ${savedToken}`,
-              },
-            });
+            let timeout: ReturnType<typeof setTimeout> | undefined;
+            let res: Response;
+            try {
+              res = await Promise.race([
+                fetch(`${API_URL}/me`, {
+                  headers: { Authorization: `Bearer ${savedToken}` },
+                }),
+                new Promise<never>((_, reject) => {
+                  timeout = setTimeout(() => reject(new Error('Session restore timed out')), 12000);
+                }),
+              ]);
+            } finally {
+              if (timeout) clearTimeout(timeout);
+            }
 
             if (res.ok) {
               const data = (await res.json()) as { user: User };

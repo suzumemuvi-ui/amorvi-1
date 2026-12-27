@@ -99,7 +99,7 @@ export default function InterestedScreen({ userId }: any) {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#bd2638" />;
+  if (loading) return <ActivityIndicator size="large" color="#f20b5f" />;
   if (profiles.length === 0)
     return (
       <View style={styles.container}>
@@ -163,13 +163,13 @@ const styles = StyleSheet.create({
   },
   image: { width: '100%', height: 400, backgroundColor: '#333' },
   info: { padding: 16 },
-  name: { fontSize: 22, fontWeight: 'bold', color: '#bd2638' },
+  name: { fontSize: 22, fontWeight: 'bold', color: '#f20b5f' },
   location: { fontSize: 12, color: '#999', marginTop: 4 },
   bio: { fontSize: 14, color: '#ddd', marginTop: 8 },
   interests: { flexDirection: 'row', flexWrap: 'wrap', marginTop: 12 },
   tag: {
     backgroundColor: '#444',
-    color: '#bd2638',
+    color: '#f20b5f',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   actions: { flexDirection: 'row', justifyContent: 'space-around', width: '100%' },
   passBtn: { backgroundColor: '#444', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
   passText: { color: '#999', fontWeight: 'bold' },
-  likeBtn: { backgroundColor: '#bd2638', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
+  likeBtn: { backgroundColor: '#f20b5f', paddingHorizontal: 24, paddingVertical: 12, borderRadius: 24 },
   likeText: { color: '#fff', fontWeight: 'bold' },
   empty: { color: '#999', textAlign: 'center', fontSize: 16 },
 });

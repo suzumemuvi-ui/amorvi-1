@@ -117,7 +117,7 @@ export default function HomeScreen({ userId, latitude, longitude }: any) {
     }
   };
 
-  if (loading) return <ActivityIndicator size="large" color="#bd2638" />;
+  if (loading) return <ActivityIndicator size="large" color="#f20b5f" />;
 
   return (
     <ScrollView style={styles.container}>
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
   },
   actionBtn: { padding: 8 },
-  actionText: { fontSize: 14, color: '#bd2638' },
+  actionText: { fontSize: 14, color: '#f20b5f' },
   liked: { opacity: 1 },
   interested: { opacity: 1 },
   caption: { paddingHorizontal: 12, paddingBottom: 12, color: '#ddd', fontSize: 14 },

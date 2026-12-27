@@ -116,7 +116,7 @@ const MapScreenXState = () => {
     return (
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#bd2638" />
+          <ActivityIndicator size="large" color="#f20b5f" />
           <Text style={styles.loadingText}>Loading nearby users...</Text>
         </View>
       </View>
@@ -174,7 +174,7 @@ const MapScreenXState = () => {
             <Marker
               coordinate={userLocation}
               title="You"
-              pinColor="#bd2638"
+              pinColor="#f20b5f"
             >
               <View style={styles.userMarker}>
                 <Icon name="person" size={16} color="#fff" />
@@ -207,7 +207,7 @@ const MapScreenXState = () => {
                   style={styles.userMarker}
                   onPress={() => handleNearbyUserTap(user.userId)}
                 >
-                  <Icon name="heart" size={16} color="#c84b57" />
+                  <Icon name="heart" size={16} color="#f04472" />
                 </TouchableOpacity>
               </Marker>
             ))}
@@ -310,7 +310,7 @@ const MapScreenXState = () => {
             onPress={handleRefresh}
             disabled={isLoading}
           >
-            <Icon name="refresh" size={24} color="#bd2638" />
+            <Icon name="refresh" size={24} color="#f20b5f" />
           </TouchableOpacity>
         </View>
 
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     justifyContent: 'center',
     alignItems: 'center',
     elevation: 5,
@@ -362,7 +362,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     top: height / 2 - 20,
     left: width / 2 - 20,
     pointerEvents: 'none',
@@ -390,7 +390,7 @@ const styles = StyleSheet.create({
   statusLabel: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: '#321a25',
+    color: '#0a1721',
   },
   statusIndicator: {
     padding: 4,
@@ -421,7 +421,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   radiusButtonActive: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
   },
   radiusButtonText: {
     fontSize: 12,
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 16,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 8,
@@ -497,7 +497,7 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 12,
     left: 12,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,

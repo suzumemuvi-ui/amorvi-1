@@ -50,7 +50,7 @@ const MapScreen = () => {
           <Marker coordinate={{ latitude: defaultLat, longitude: defaultLng }}>
             <View style={styles.currentUserMarker}>
               <LinearGradient
-                colors={['#bd2638', '#9f2035']}
+                colors={['#f20b5f', '#d9004f']}
                 style={styles.currentUserGradient}
               >
                 <Icon name="heart" size={24} color="#FFF" />
@@ -77,7 +77,7 @@ const MapScreen = () => {
                     style={styles.markerImage}
                   />
                   <View style={styles.markerHeart}>
-                    <Icon name="heart" size={12} color="#bd2638" />
+                    <Icon name="heart" size={12} color="#f20b5f" />
                   </View>
                 </View>
               </Marker>
@@ -89,7 +89,7 @@ const MapScreen = () => {
       {/* Bottom Floating Information Panel */}
       <View style={styles.bottomCard}>
         <View style={styles.addressContainer}>
-          <Icon name="location" size={20} color="#bd2638" />
+          <Icon name="location" size={20} color="#f20b5f" />
           <Text style={styles.addressText}>240 Fisher Rd</Text>
         </View>
 
@@ -105,7 +105,7 @@ const MapScreen = () => {
       <View style={styles.bottomNav}>
         <TouchableOpacity style={styles.navIcon}><Icon name="flash" size={24} color="#000" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="camera" size={24} color="#000" /></TouchableOpacity>
-        <TouchableOpacity style={styles.navIcon}><Icon name="globe" size={24} color="#bd2638" /></TouchableOpacity>
+        <TouchableOpacity style={styles.navIcon}><Icon name="globe" size={24} color="#f20b5f" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="apps" size={24} color="#000" /></TouchableOpacity>
         <TouchableOpacity style={styles.navIcon}><Icon name="person" size={24} color="#000" /></TouchableOpacity>
       </View>
@@ -148,7 +148,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 3,
     borderColor: '#FFF',
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 10,
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#bd2638',
+    borderColor: '#f20b5f',
   },
   bottomCard: {
     position: 'absolute',

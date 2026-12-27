@@ -132,7 +132,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={styles.headerTitle}>Edit Profile</Text>
         <TouchableOpacity onPress={handleSave} disabled={loading}>
           {loading ? (
-            <ActivityIndicator size="small" color="#bd2638" />
+            <ActivityIndicator size="small" color="#f20b5f" />
           ) : (
             <Text style={styles.doneButton}>Done</Text>
           )}
@@ -153,7 +153,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
           <View style={styles.profileInfo}>
             <Text style={styles.profileName}>{userData.firstName}, {userData.age}</Text>
             <View style={styles.profileStats}>
-              <Icon name="heart" size={14} color="#bd2638" />
+              <Icon name="heart" size={14} color="#f20b5f" />
               <Text style={styles.profileStatText}>4 | 1km away</Text>
               <Icon name="camera" size={14} color="#999" />
             </View>
@@ -171,7 +171,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
           style={styles.addMediaButton}
           onPress={handleSelectPhoto}
         >
-          <Icon name="add-circle" size={24} color="#bd2638" />
+          <Icon name="add-circle" size={24} color="#f20b5f" />
           <Text style={styles.addMediaText}>Add media</Text>
         </TouchableOpacity>
 
@@ -230,7 +230,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
                 <View key={index} style={styles.interestTag}>
                   <Text style={styles.interestText}>{interest}</Text>
                   <TouchableOpacity onPress={() => handleRemoveInterest(index)}>
-                    <Icon name="close-circle" size={16} color="#bd2638" />
+                    <Icon name="close-circle" size={16} color="#f20b5f" />
                   </TouchableOpacity>
                 </View>
               ))}
@@ -249,7 +249,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
                 style={styles.addInterestButton}
                 onPress={handleAddInterest}
               >
-                <Icon name="add" size={20} color="#bd2638" />
+                <Icon name="add" size={20} color="#f20b5f" />
               </TouchableOpacity>
             </View>
           </View>
@@ -292,7 +292,7 @@ const EditProfileScreen = ({ navigation }: { navigation?: any }) => {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    backgroundColor: '#f7e6e4',
+    backgroundColor: '#ffe8ef',
   },
   header: {
     flexDirection: 'row',
@@ -300,7 +300,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
-    backgroundColor: '#f7e6e4',
+    backgroundColor: '#ffe8ef',
     borderBottomWidth: 1,
     borderBottomColor: '#E0D5F0',
   },
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
   doneButton: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#bd2638',
+    color: '#f20b5f',
   },
   scrollView: {
     flex: 1,
@@ -381,7 +381,7 @@ const styles = StyleSheet.create({
   addMediaText: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#bd2638',
+    color: '#f20b5f',
   },
   formSection: {
     gap: 16,
@@ -426,7 +426,7 @@ const styles = StyleSheet.create({
   interestTag: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#321a25',
+    backgroundColor: '#0a1721',
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 20,

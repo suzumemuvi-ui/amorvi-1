@@ -112,7 +112,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
 
   return (
     <LinearGradient
-      colors={['#321a25', '#261a22', '#321a25']}
+      colors={['#0a1721', '#07131d', '#0a1721']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.gradientBackground}
@@ -185,7 +185,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="mail" size={20} color="#d66a72" />
+                    <Icon name="mail" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.infoTextContainer}>
                     <Text style={styles.infoLabel}>Email</Text>
@@ -215,7 +215,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="call" size={20} color="#d66a72" />
+                    <Icon name="call" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.infoTextContainer}>
                     <Text style={styles.infoLabel}>Phone Number</Text>
@@ -237,7 +237,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="person" size={20} color="#d66a72" />
+                    <Icon name="person" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.infoTextContainer}>
                     <Text style={styles.infoLabel}>User ID</Text>
@@ -256,7 +256,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="calendar" size={20} color="#d66a72" />
+                    <Icon name="calendar" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.infoTextContainer}>
                     <Text style={styles.infoLabel}>Member Since</Text>
@@ -285,7 +285,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="lock-closed" size={20} color="#d66a72" />
+                    <Icon name="lock-closed" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.settingTextWrap}>
                     <Text style={styles.settingTitle}>Change Password</Text>
@@ -318,7 +318,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="shield-checkmark" size={20} color="#d66a72" />
+                    <Icon name="shield-checkmark" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.settingTextWrap}>
                     <Text style={styles.settingTitle}>
@@ -353,7 +353,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                     colors={['rgba(189, 38, 56, 0.3)', 'rgba(118, 35, 51, 0.25)']}
                     style={styles.iconPill}
                   >
-                    <Icon name="phone-portrait" size={20} color="#d66a72" />
+                    <Icon name="phone-portrait" size={20} color="#ff6b8f" />
                   </LinearGradient>
                   <View style={styles.settingTextWrap}>
                     <Text style={styles.settingTitle}>Active Sessions</Text>
@@ -383,7 +383,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
               activeOpacity={0.8}
               onPress={handleDeleteAccount}
             >
-              <Icon name="trash" size={20} color="#bd2638" />
+              <Icon name="trash" size={20} color="#f20b5f" />
               <Text style={styles.dangerButtonText}>Delete Account</Text>
             </TouchableOpacity>
 
@@ -404,7 +404,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
           onRequestClose={() => setShowPasswordModal(false)}
         >
           <LinearGradient
-            colors={['#2B103A', '#170A26', '#321a25']}
+            colors={['#2B103A', '#170A26', '#0a1721']}
             style={styles.modalGradient}
           >
             <SafeAreaView style={styles.modalContainer}>
@@ -423,7 +423,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                   activeOpacity={0.85}
                 >
                   <LinearGradient
-                    colors={['#a91f35', '#762333']}
+                    colors={['#c90049', '#762333']}
                     start={{ x: 0, y: 0 }}
                     end={{ x: 1, y: 0 }}
                     style={styles.modalSavePill}
@@ -477,7 +477,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                   <Icon
                     name="information-circle"
                     size={18}
-                    color="#d66a72"
+                    color="#ff6b8f"
                     style={{ marginTop: 1 }}
                   />
                   <Text style={styles.passwordHint}>
@@ -523,7 +523,7 @@ const AccountScreen = ({ navigation }: { navigation?: any }) => {
                 textContentType="password"
               />
               <TouchableOpacity onPress={handleChangeEmail} activeOpacity={0.85} style={styles.emailSaveWrap}>
-                <LinearGradient colors={['#a91f35', '#762333']} style={styles.emailSaveButton}>
+                <LinearGradient colors={['#c90049', '#762333']} style={styles.emailSaveButton}>
                   <Text style={styles.modalSaveButton}>Update Email</Text>
                 </LinearGradient>
               </TouchableOpacity>
@@ -607,7 +607,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255, 255, 255, 0.2)',
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#a91f35',
+    shadowColor: '#c90049',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.25,
     shadowRadius: 8,
@@ -650,13 +650,13 @@ const styles = StyleSheet.create({
     width: 26,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#a91f35',
+    backgroundColor: '#c90049',
   },
   sectionAccentLineDanger: {
     width: 26,
     height: 3,
     borderRadius: 2,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
   },
 
   /* Glass Cards */
@@ -762,7 +762,7 @@ const styles = StyleSheet.create({
   dangerButtonText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#bd2638',
+    color: '#f20b5f',
     letterSpacing: 0.3,
   },
   dangerWarning: {
@@ -810,7 +810,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 8,
     borderRadius: 20,
-    shadowColor: '#a91f35',
+    shadowColor: '#c90049',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,

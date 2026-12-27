@@ -252,7 +252,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
 
   return (
     <LinearGradient
-      colors={['#321a25', '#261a22', '#321a25']}
+      colors={['#0a1721', '#07131d', '#0a1721']}
       start={{ x: 0, y: 0 }}
       end={{ x: 1, y: 1 }}
       style={styles.gradientBackground}
@@ -305,7 +305,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
             >
               <TouchableOpacity style={styles.storyItem} onPress={openAddStory} activeOpacity={0.8}>
                 <LinearGradient
-                  colors={['#d66a72', '#a91f35']}
+                  colors={['#ff6b8f', '#c90049']}
                   style={styles.addStoryCircle}
                 >
                   <Icon name="add" size={28} color="#FFF" />
@@ -321,7 +321,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
                   activeOpacity={0.85}
                 >
                   <LinearGradient
-                    colors={['#a91f35', '#762333']}
+                    colors={['#c90049', '#762333']}
                     style={styles.storyRing}
                   >
                     <Image source={{ uri: item.avatar }} style={styles.storyAvatar} />
@@ -368,7 +368,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
                     <Icon
                       name={post.likedByCurrentUser ? 'heart' : 'heart-outline'}
                       size={22}
-                      color={post.likedByCurrentUser ? '#bd2638' : '#fff'}
+                      color={post.likedByCurrentUser ? '#f20b5f' : '#fff'}
                     />
                   </Animated.View>
                   <Text style={styles.actionText}>{post.likes}</Text>
@@ -443,7 +443,7 @@ const HomeScreen = ({ navigation }: { navigation?: any }) => {
 
               <TouchableOpacity onPress={handlePublishStory} activeOpacity={0.85}>
                 <LinearGradient
-                  colors={['#a91f35', '#762333']}
+                  colors={['#c90049', '#762333']}
                   start={{ x: 0, y: 0 }}
                   end={{ x: 1, y: 0 }}
                   style={styles.submitButton}
@@ -545,7 +545,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   headerLabel: {
-    color: '#e08085',
+    color: '#ff91a9',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -562,7 +562,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#b5263b',
+    borderColor: '#e50b59',
   },
   headerActions: {
     flexDirection: 'row',
@@ -586,7 +586,7 @@ const styles = StyleSheet.create({
     width: 18,
     height: 18,
     borderRadius: 9,
-    backgroundColor: '#b5263b',
+    backgroundColor: '#e50b59',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -641,7 +641,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 6,
-    shadowColor: '#a91f35',
+    shadowColor: '#c90049',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.4,
     shadowRadius: 8,
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
     height: '100%',
     borderRadius: 31,
     borderWidth: 2,
-    borderColor: '#261a22',
+    borderColor: '#07131d',
   },
   storyLabel: {
     color: '#FFF',
@@ -713,7 +713,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(224, 128, 133, 0.45)',
   },
   interestedButtonText: {
-    color: '#e08085',
+    color: '#ff91a9',
     fontSize: 11,
     fontWeight: '700',
   },
@@ -755,7 +755,7 @@ const styles = StyleSheet.create({
     paddingVertical: 8,
   },
   commentAuthor: {
-    color: '#e08085',
+    color: '#ff91a9',
     fontWeight: '700',
     fontSize: 12,
   },
@@ -770,7 +770,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.72)',
   },
   storyModalCard: {
-    backgroundColor: '#321a25',
+    backgroundColor: '#0a1721',
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
     borderTopWidth: 1,
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   presetThumbSelected: {
-    borderColor: '#a91f35',
+    borderColor: '#c90049',
   },
   presetThumb: {
     width: '100%',
@@ -919,7 +919,7 @@ const styles = StyleSheet.create({
     width: '100%',
     paddingVertical: 13,
     borderRadius: 14,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     alignItems: 'center',
     marginBottom: 12,
   },

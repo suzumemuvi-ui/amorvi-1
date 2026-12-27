@@ -86,6 +86,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
   const [additionalInfo, setAdditionalInfo] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [authError, setAuthError] = useState('');
   const today = useMemo(() => new Date(), []);
   const birthCalendarDays = useMemo(() => {
     const year = visibleBirthMonth.getFullYear();
@@ -147,6 +148,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
   };
 
   const handleAuthAction = async () => {
+    setAuthError('');
     // Validate email format
     const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
     if (!email.trim() || !emailRegex.test(email.trim())) {
@@ -249,9 +251,13 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
 
       onAuthSuccess?.();
     } catch (error: any) {
+      const message = typeof error?.message === 'string' && error.message.trim()
+        ? error.message.trim()
+        : 'Unable to sign in. Check your internet connection and try again.';
+      setAuthError(message);
       Alert.alert(
         isSignUp ? 'Sign up failed' : 'Sign in failed',
-        error?.message || 'Please try again.',
+        message,
       );
     } finally {
       setLoading(false);
@@ -326,7 +332,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-        colors={['#bd2638', '#762333', '#321a25', '#321a25']}
+        colors={['#f20b5f', '#762333', '#0a1721', '#0a1721']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -343,7 +349,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
             {/* Logo Section */}
             <View style={styles.logoSection}>
               <LinearGradient
-                colors={['#bd2638', '#9f2035']}
+                colors={['#f20b5f', '#d9004f']}
                 style={styles.heartContainer}
               >
                 <View>
@@ -366,6 +372,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
                   ? 'Create Account'
                   : 'Welcome Back'}
               </Text>
+              {authError ? <Text accessibilityRole="alert" style={styles.authError}>{authError}</Text> : null}
 
               {isSignUp && signUpStep === 'account' && (
                 <>
@@ -639,7 +646,7 @@ const AuthScreen = ({ onAuthSuccess }: { onAuthSuccess?: () => void }) => {
                 disabled={loading}
               >
                 <LinearGradient
-                  colors={['#bd2638', '#9f2035']}
+                  colors={['#f20b5f', '#d9004f']}
                   style={styles.buttonGradient}
                 >
                   <Text style={styles.authButtonText}>
@@ -857,6 +864,17 @@ const styles = StyleSheet.create({
     color: '#FFF',
     marginBottom: 20,
   },
+  authError: {
+    color: '#fff',
+    backgroundColor: 'rgba(70, 20, 30, 0.9)',
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.22)',
+    borderRadius: 10,
+    paddingHorizontal: 12,
+    paddingVertical: 10,
+    marginBottom: 16,
+    overflow: 'hidden',
+  },
   inputContainer: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -913,7 +931,7 @@ const styles = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.24)',
   },
   hobbyChipSelected: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderColor: '#FFF',
   },
   hobbyChipText: {
@@ -1039,7 +1057,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   calendarModal: {
-    backgroundColor: '#321a25',
+    backgroundColor: '#0a1721',
     borderRadius: 18,
     padding: 16,
     borderWidth: 1,
@@ -1086,7 +1104,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   calendarDaySelected: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderRadius: 999,
   },
   calendarDayDisabled: {

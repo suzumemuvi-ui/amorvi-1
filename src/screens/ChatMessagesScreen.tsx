@@ -78,7 +78,7 @@ const ChatMessagesScreen = () => {
           </View>
 
           <TouchableOpacity style={styles.headerCall}>
-            <Icon name="call" size={20} color="#bd2638" />
+            <Icon name="call" size={20} color="#f20b5f" />
           </TouchableOpacity>
         </View>
 
@@ -200,7 +200,7 @@ const styles = StyleSheet.create({
     width: 44,
     height: 44,
     borderRadius: 22,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -226,7 +226,7 @@ const styles = StyleSheet.create({
   chatItemActive: {
     backgroundColor: 'rgba(189, 38, 56, 0.1)',
     borderLeftWidth: 3,
-    borderLeftColor: '#bd2638',
+    borderLeftColor: '#f20b5f',
     paddingLeft: 9,
   },
   chatAvatar: {
@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     justifyContent: 'center',
     alignItems: 'center',
   },
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     borderRadius: 18,
   },
   bubbleMine: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderBottomRightRadius: 4,
   },
   bubbleTheirs: {
@@ -374,7 +374,7 @@ const styles = StyleSheet.create({
     width: 40,
     height: 40,
     borderRadius: 20,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     justifyContent: 'center',
     alignItems: 'center',
   },

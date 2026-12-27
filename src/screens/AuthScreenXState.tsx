@@ -58,7 +58,7 @@ const AuthScreenXState = ({
     <View style={styles.container}>
       <StatusBar barStyle="light-content" />
       <LinearGradient
-        colors={['#bd2638', '#762333', '#321a25', '#321a25']}
+        colors={['#f20b5f', '#762333', '#0a1721', '#0a1721']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={styles.gradient}
@@ -257,7 +257,7 @@ const styles = StyleSheet.create({
     marginLeft: 12,
   },
   authButton: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     paddingVertical: 14,
     borderRadius: 8,
     alignItems: 'center',

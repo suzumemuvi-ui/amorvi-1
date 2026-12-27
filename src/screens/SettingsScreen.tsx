@@ -129,7 +129,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
       <StatusBar barStyle={dark ? 'light-content' : 'dark-content'} backgroundColor={palette.bg} />
 
       <LinearGradient
-        colors={dark ? ['#762333', '#4b202d', '#07131d'] : ['#bd2638', '#762333', '#eeeafb']}
+        colors={dark ? ['#762333', '#10212d', '#07131d'] : ['#f20b5f', '#762333', '#f4f5f8']}
         start={{ x: 0, y: 0 }}
         end={{ x: 1, y: 1 }}
         style={settingsUi.header}
@@ -180,7 +180,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
           onPress={() => navigation?.navigate('EditProfile')}
           activeOpacity={0.8}
         >
-          <Icon name="create-outline" size={16} color="#9f2035" />
+          <Icon name="create-outline" size={16} color="#d9004f" />
           <Text style={settingsUi.editProfileText}>{t('Edit Profile')}</Text>
         </TouchableOpacity>
       </View>
@@ -193,8 +193,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('PREFERENCES')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <View style={settingsUi.settingRow}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
-              <Icon name="notifications" size={21} color="#bd2638" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#ffe8ef' }]}>
+              <Icon name="notifications" size={21} color="#f20b5f" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('Notifications')}</Text>
@@ -203,7 +203,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             <Switch
               value={settings.notificationsEnabled}
               onValueChange={handleToggleNotifications}
-              trackColor={{ false: '#D8DAE5', true: '#bd2638' }}
+              trackColor={{ false: '#D8DAE5', true: '#f20b5f' }}
               thumbColor="#FFF"
             />
           </View>
@@ -211,7 +211,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
           <View style={[settingsUi.divider, { backgroundColor: palette.line }]} />
 
           <View style={settingsUi.settingRow}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#ffe8ef' }]}>
               <Icon name="chatbubble" size={20} color="#762333" />
             </View>
             <View style={settingsUi.settingCopy}>
@@ -221,7 +221,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             <Switch
               value={settings.newMessagesEnabled}
               onValueChange={handleToggleMessages}
-              trackColor={{ false: '#D8DAE5', true: '#bd2638' }}
+              trackColor={{ false: '#D8DAE5', true: '#f20b5f' }}
               thumbColor="#FFF"
             />
           </View>
@@ -230,7 +230,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('ACCOUNT & PRIVACY')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <TouchableOpacity style={settingsUi.settingRow} onPress={() => navigation?.navigate('Account')}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#f7e6e4' }]}>
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#ffe8ef' }]}>
               <Icon name="person-circle" size={21} color="#762333" />
             </View>
             <View style={settingsUi.settingCopy}>
@@ -270,8 +270,8 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
         <Text style={[settingsUi.sectionTitle, { color: palette.muted }]}>{t('SUPPORT')}</Text>
         <View style={[settingsUi.card, { backgroundColor: palette.surface, borderColor: palette.line }]}>
           <TouchableOpacity style={settingsUi.settingRow} onPress={() => handleSettingPress('Help & Support')}>
-            <View style={[settingsUi.iconBubble, { backgroundColor: '#f0e6e3' }]}>
-              <Icon name="help-circle" size={21} color="#9f2035" />
+            <View style={[settingsUi.iconBubble, { backgroundColor: '#fff0f4' }]}>
+              <Icon name="help-circle" size={21} color="#d9004f" />
             </View>
             <View style={settingsUi.settingCopy}>
               <Text style={[settingsUi.settingTitle, { color: palette.text }]}>{t('Help & Support')}</Text>
@@ -294,7 +294,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
 
         <TouchableOpacity style={settingsUi.logoutButton} onPress={handleLogOut} activeOpacity={0.85}>
           <LinearGradient
-            colors={['#bd2638', '#762333']}
+            colors={['#f20b5f', '#762333']}
             start={{ x: 0, y: 0 }}
             end={{ x: 1, y: 0 }}
             style={settingsUi.logoutGradient}
@@ -312,7 +312,7 @@ const SettingsScreen = ({ navigation }: { navigation?: any }) => {
             {([{ code: 'en', label: 'English' }, { code: 'mk', label: 'Macedonian' }] as const).map(option => (
               <TouchableOpacity key={option.code} style={[settingsUi.languageOption, { borderColor: palette.line }]} onPress={() => chooseLanguage(option.code)}>
                 <Text style={[settingsUi.languageOptionText, { color: palette.text }]}>{t(option.label)}</Text>
-                {language === option.code && <Icon name="checkmark-circle" size={22} color="#bd2638" />}
+                {language === option.code && <Icon name="checkmark-circle" size={22} color="#f20b5f" />}
               </TouchableOpacity>
             ))}
             <TouchableOpacity onPress={() => setShowLanguagePicker(false)} style={settingsUi.languageCancel}>
@@ -392,7 +392,7 @@ const settingsUi = StyleSheet.create({
     height: 60,
     borderRadius: 30,
     marginRight: 14,
-    backgroundColor: '#f7e6e4',
+    backgroundColor: '#ffe8ef',
   },
   profileText: {
     flex: 1,
@@ -406,7 +406,7 @@ const settingsUi = StyleSheet.create({
     marginTop: 3,
   },
   editProfileButton: {
-    backgroundColor: '#f7e6e4',
+    backgroundColor: '#ffe8ef',
     height: 34,
     flexDirection: 'row',
     alignItems: 'center',
@@ -420,7 +420,7 @@ const settingsUi = StyleSheet.create({
   editProfileText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#9f2035',
+    color: '#d9004f',
   },
   scroll: {
     flex: 1,
@@ -489,7 +489,7 @@ const settingsUi = StyleSheet.create({
   languageOption: { minHeight: 52, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', borderBottomWidth: StyleSheet.hairlineWidth },
   languageOptionText: { fontSize: 16, fontWeight: '600' },
   languageCancel: { alignSelf: 'flex-end', marginTop: 16, paddingHorizontal: 8, paddingVertical: 6 },
-  languageCancelText: { color: '#bd2638', fontWeight: '800', fontSize: 15 },
+  languageCancelText: { color: '#f20b5f', fontWeight: '800', fontSize: 15 },
   logoutButton: {
     marginTop: 12,
     marginBottom: 16,

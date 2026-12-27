@@ -240,7 +240,7 @@ const DatingScreen = () => {
     return (
       <View style={styles.container}>
         <StatusBar barStyle="light-content" />
-        <LinearGradient colors={['#1a0a1a', '#321a25']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.matchContainer}>
+        <LinearGradient colors={['#1a0a1a', '#0a1721']} start={{ x: 0, y: 0 }} end={{ x: 1, y: 1 }} style={styles.matchContainer}>
           <TouchableOpacity style={styles.matchCloseButton} onPress={handleKeepSwiping}>
             <Icon name="chevron-back" size={28} color="#FFF" />
           </TouchableOpacity>
@@ -255,7 +255,7 @@ const DatingScreen = () => {
               </View>
               
               <View style={styles.matchHeartContainer}>
-                <LinearGradient colors={['#bd2638', '#9f2035']} style={styles.matchHeartGradient}>
+                <LinearGradient colors={['#f20b5f', '#d9004f']} style={styles.matchHeartGradient}>
                   <Icon name="heart" size={48} color="#FFF" />
                 </LinearGradient>
               </View>
@@ -290,11 +290,11 @@ const DatingScreen = () => {
 
               <View style={styles.matchQuickLinks}>
                 <View style={styles.quickLink}>
-                  <Icon name="chatbubble" size={24} color="#bd2638" />
+                  <Icon name="chatbubble" size={24} color="#f20b5f" />
                   <Text style={styles.quickLinkText}>You can now chat{'\n'}and get to know each other.</Text>
                 </View>
                 <View style={styles.quickLink}>
-                  <Icon name="heart" size={24} color="#bd2638" />
+                  <Icon name="heart" size={24} color="#f20b5f" />
                   <Text style={styles.quickLinkText}>Good vibes only ✨</Text>
                 </View>
               </View>
@@ -361,16 +361,16 @@ const DatingScreen = () => {
 
         <View style={styles.inputBar}>
           <TouchableOpacity style={styles.inputIcon}>
-            <Icon name="add-circle" size={28} color="#bd2638" />
+            <Icon name="add-circle" size={28} color="#f20b5f" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.inputIcon}>
-            <Icon name="heart" size={24} color="#bd2638" />
+            <Icon name="heart" size={24} color="#f20b5f" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.inputIcon}>
-            <Icon name="image" size={24} color="#bd2638" />
+            <Icon name="image" size={24} color="#f20b5f" />
           </TouchableOpacity>
           <TouchableOpacity style={styles.inputIcon}>
-            <Icon name="happy" size={24} color="#bd2638" />
+            <Icon name="happy" size={24} color="#f20b5f" />
           </TouchableOpacity>
           <Text style={styles.messageInput}>Say hi...</Text>
           <TouchableOpacity style={styles.sendButton}>
@@ -561,7 +561,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
   },
   segmentedButtonActive: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
   },
   segmentedButtonText: {
     fontSize: 14,
@@ -608,7 +608,7 @@ const styles = StyleSheet.create({
   profileDistance: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#e08085',
+    color: '#ff91a9',
   },
   profileCity: {
     fontSize: 14,
@@ -637,7 +637,7 @@ const styles = StyleSheet.create({
   tagText: {
     fontSize: 12,
     fontWeight: '600',
-    color: '#e08085',
+    color: '#ff91a9',
   },
   buttonRow: {
     flexDirection: 'row',
@@ -660,7 +660,7 @@ const styles = StyleSheet.create({
   },
   likeButton: {
     flex: 1,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderRadius: 10,
     paddingVertical: 10,
     alignItems: 'center',
@@ -684,7 +684,7 @@ const styles = StyleSheet.create({
   connectButtonText: {
     fontSize: 14,
     fontWeight: '700',
-    color: '#e08085',
+    color: '#ff91a9',
   },
   emptyState: {
     flex: 1,
@@ -725,7 +725,7 @@ const styles = StyleSheet.create({
   matchTitle: {
     fontSize: 48,
     fontWeight: '800',
-    color: '#bd2638',
+    color: '#f20b5f',
     textAlign: 'center',
     marginBottom: 8,
     fontStyle: 'italic',
@@ -750,8 +750,8 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
     borderWidth: 3,
-    borderColor: '#bd2638',
-    shadowColor: '#bd2638',
+    borderColor: '#f20b5f',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.4,
     shadowRadius: 15,
@@ -766,7 +766,7 @@ const styles = StyleSheet.create({
     height: 80,
     marginHorizontal: -15,
     zIndex: 5,
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.6,
     shadowRadius: 20,
@@ -804,7 +804,7 @@ const styles = StyleSheet.create({
     padding: 14,
     marginBottom: 16,
     borderLeftWidth: 3,
-    borderLeftColor: '#bd2638',
+    borderLeftColor: '#f20b5f',
   },
   matchBioText: {
     fontSize: 15,
@@ -839,7 +839,7 @@ const styles = StyleSheet.create({
   matchInterestText: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#e08085',
+    color: '#ff91a9',
   },
   matchQuickLinks: {
     gap: 12,
@@ -863,14 +863,14 @@ const styles = StyleSheet.create({
     gap: 12,
   },
   matchSendButton: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderRadius: 16,
     paddingVertical: 14,
     flexDirection: 'row',
     justifyContent: 'center',
     alignItems: 'center',
     gap: 10,
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.3,
     shadowRadius: 8,
@@ -884,7 +884,7 @@ const styles = StyleSheet.create({
   matchKeepSwipingButton: {
     backgroundColor: 'transparent',
     borderWidth: 1.5,
-    borderColor: '#bd2638',
+    borderColor: '#f20b5f',
     borderRadius: 16,
     paddingVertical: 14,
     justifyContent: 'center',
@@ -893,7 +893,7 @@ const styles = StyleSheet.create({
   matchKeepSwipingText: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#bd2638',
+    color: '#f20b5f',
   },
   closeButton: {
     position: 'absolute',
@@ -921,7 +921,7 @@ const styles = StyleSheet.create({
     borderRadius: 50,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 20,
@@ -966,7 +966,7 @@ const styles = StyleSheet.create({
     borderRadius: 25,
   },
   chatNowText: {
-    color: '#bd2638',
+    color: '#f20b5f',
     fontSize: 16,
     fontWeight: '600',
   },
@@ -1026,7 +1026,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
   },
   myMessageContent: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     borderBottomRightRadius: 5,
   },
   theirMessageContent: {
@@ -1063,7 +1063,7 @@ const styles = StyleSheet.create({
     color: '#999',
   },
   sendButton: {
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     width: 35,
     height: 35,
     borderRadius: 17.5,

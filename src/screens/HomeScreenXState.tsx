@@ -55,7 +55,7 @@ const HomeScreenXState = () => {
       </View>
       <View style={styles.cardFooter}>
         <TouchableOpacity style={styles.likeButton}>
-          <Icon name="heart" size={24} color="#bd2638" />
+          <Icon name="heart" size={24} color="#f20b5f" />
         </TouchableOpacity>
         <TouchableOpacity style={styles.commentButton}>
           <Icon name="chatbubble" size={24} color="#1E90FF" />
@@ -71,7 +71,7 @@ const HomeScreenXState = () => {
     return (
       <View style={styles.container}>
         <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color="#bd2638" />
+          <ActivityIndicator size="large" color="#f20b5f" />
           <Text style={styles.loadingText}>Loading profiles...</Text>
         </View>
       </View>
@@ -106,7 +106,7 @@ const HomeScreenXState = () => {
           <Text style={styles.headerSubtitle}>Discover Matches</Text>
         </View>
         <TouchableOpacity style={styles.settingsButton}>
-          <Icon name="settings" size={24} color="#bd2638" />
+          <Icon name="settings" size={24} color="#f20b5f" />
         </TouchableOpacity>
       </View>
 
@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   headerTitle: {
     fontSize: 24,
     fontWeight: 'bold',
-    color: '#321a25',
+    color: '#0a1721',
   },
   headerSubtitle: {
     fontSize: 12,
@@ -215,7 +215,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'flex-start',
     padding: 16,
-    backgroundColor: 'linear-gradient(135deg, #bd2638 0%, #762333 100%)',
+    backgroundColor: 'linear-gradient(135deg, #f20b5f 0%, #762333 100%)',
   },
   userInfo: {
     flex: 1,
@@ -269,7 +269,7 @@ const styles = StyleSheet.create({
   },
   retryButton: {
     marginTop: 16,
-    backgroundColor: '#bd2638',
+    backgroundColor: '#f20b5f',
     paddingHorizontal: 24,
     paddingVertical: 10,
     borderRadius: 8,

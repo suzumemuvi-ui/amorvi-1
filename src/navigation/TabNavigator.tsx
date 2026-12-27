@@ -18,6 +18,7 @@ import RadarScreen from '../screens/RadarScreen';
 import SettingsScreen from '../screens/SettingsScreen';
 import AccountScreen from '../screens/AccountScreen';
 import { useLanguage } from '../context/LanguageContext';
+import { useTheme } from '../context/ThemeContext';
 
 const Tab = createBottomTabNavigator();
 const Stack = createNativeStackNavigator();
@@ -46,13 +47,14 @@ function ChatStack() {
 
 export default function TabNavigator() {
   const { t } = useLanguage();
-  const inactive = 'rgba(255,255,255,0.82)';
+  const { dark } = useTheme();
+  const inactive = dark ? 'rgba(255,255,255,0.78)' : '#64748b';
   const icon = (name: string) => ({ color, size }: any) => <Icon name={name} size={size} color={color}/>;
-  return <Tab.Navigator screenOptions={{ headerShown:false, tabBarStyle:{ backgroundColor:'#301b22', borderTopWidth:0, height:82, paddingTop:7, elevation:0 }, tabBarBackground:()=> <LinearGradient colors={['rgba(84,29,42,0.96)','rgba(39,25,31,0.98)']} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,marginHorizontal:13,marginBottom:5,borderRadius:29,borderWidth:1,borderColor:'rgba(255,235,230,0.22)'}} />, tabBarActiveTintColor:'#ef9290', tabBarInactiveTintColor:inactive, tabBarLabelStyle:{fontSize:11,fontWeight:'700'} }}>
+  return <Tab.Navigator screenOptions={{ headerShown:false, tabBarStyle:{ backgroundColor:dark?'#08131d':'#fff', borderTopWidth:dark?1:0, borderTopColor:'rgba(100,116,139,0.14)', height:82, paddingTop:7, elevation:dark?0:8 }, tabBarBackground:()=> <LinearGradient colors={dark?['rgba(8,19,29,0.98)','rgba(8,19,29,0.98)']:['rgba(255,255,255,0.98)','rgba(255,255,255,0.98)']} start={{x:0,y:0}} end={{x:1,y:1}} style={{flex:1,marginHorizontal:13,marginBottom:5,borderRadius:25,borderWidth:1,borderColor:dark?'rgba(255,255,255,0.12)':'rgba(15,23,42,0.08)'}} />, tabBarActiveTintColor:'#f20b5f', tabBarInactiveTintColor:inactive, tabBarLabelStyle:{fontSize:11,fontWeight:'700'} }}>
     <Tab.Screen name="Home" component={HomeStack} options={{tabBarLabel:t('Home'),tabBarIcon:icon('home-outline')}}/>
     <Tab.Screen name="Amorvi" component={AmorviScreen} options={{tabBarLabel:t('Amorvi'),tabBarIcon:icon('flame-outline')}}/>
     <Tab.Screen name="Radar" component={RadarScreen} options={{tabBarLabel:t('Radar'),tabBarIcon:icon('radio-button-on-outline')}}/>
-    <Tab.Screen name="Chats" component={ChatStack} options={{tabBarLabel:t('Chats'),tabBarIcon:icon('chatbubble-outline'), tabBarBadge:'3', tabBarBadgeStyle:{backgroundColor:'#bd2638',color:'#fff',fontSize:10}}}/>
+    <Tab.Screen name="Chats" component={ChatStack} options={{tabBarLabel:t('Chats'),tabBarIcon:icon('chatbubble-outline'), tabBarBadge:'3', tabBarBadgeStyle:{backgroundColor:'#f20b5f',color:'#fff',fontSize:10}}}/>
     <Tab.Screen name="Profile" component={ProfileStack} options={{tabBarLabel:t('Profile'),tabBarIcon:icon('person-outline')}}/>
   </Tab.Navigator>;
 }

@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { StyleSheet } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
@@ -25,7 +25,12 @@ function AppContent() {
   const { user, token, isLoading } = useAuth();
 
   if (isLoading) {
-    return null;
+    return (
+      <View style={styles.loading}>
+        <ActivityIndicator size="large" color="#f20b5f" />
+        <Text style={styles.loadingText}>Loading Amorvi…</Text>
+      </View>
+    );
   }
 
   return (
@@ -61,6 +66,18 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
+  },
+  loading: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 14,
+    backgroundColor: '#07131d',
+  },
+  loadingText: {
+    color: '#fff',
+    fontSize: 15,
+    fontWeight: '600',
   },
 });
 

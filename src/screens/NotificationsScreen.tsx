@@ -120,10 +120,10 @@ const iconByType: Record<AmorviNotification['type'], string> = {
 };
 
 const colorByType: Record<AmorviNotification['type'], string> = {
-  likes: '#b5263b',
-  matches: '#b5263b',
+  likes: '#e50b59',
+  matches: '#e50b59',
   messages: '#762333',
-  radar: '#b5263b',
+  radar: '#e50b59',
 };
 
 const NotificationsScreen = ({ navigation }: { navigation?: any }) => {
@@ -185,7 +185,7 @@ const NotificationsScreen = ({ navigation }: { navigation?: any }) => {
         {(activeFilter === 'all' || activeFilter === 'likes') && (
           <View style={styles.upgradeCard}>
             <View style={styles.upgradeIcon}>
-              <Icon name="heart" size={34} color="#bd2638" />
+              <Icon name="heart" size={34} color="#f20b5f" />
             </View>
             <View style={styles.upgradeCopy}>
               <Text style={styles.upgradeTitle}>12 people liked you</Text>
@@ -238,7 +238,7 @@ const NotificationsScreen = ({ navigation }: { navigation?: any }) => {
                     <Icon
                       name={item.locked ? 'lock-closed' : 'chatbubble-outline'}
                       size={13}
-                      color="#b5263b"
+                      color="#e50b59"
                     />
                     <Text style={styles.outlineButtonText}>{item.action}</Text>
                   </TouchableOpacity>
@@ -298,8 +298,8 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(255,255,255,0.03)',
   },
   filterChipActive: {
-    backgroundColor: '#b5263b',
-    borderColor: '#b5263b',
+    backgroundColor: '#e50b59',
+    borderColor: '#e50b59',
   },
   filterText: {
     color: '#DADDE3',
@@ -353,7 +353,7 @@ const styles = StyleSheet.create({
   },
   primaryButton: {
     alignSelf: 'flex-start',
-    backgroundColor: '#b5263b',
+    backgroundColor: '#e50b59',
     borderRadius: 18,
     paddingHorizontal: 22,
     paddingVertical: 10,
@@ -428,7 +428,7 @@ const styles = StyleSheet.create({
     height: 34,
     borderRadius: 17,
     borderWidth: 1,
-    borderColor: '#b5263b',
+    borderColor: '#e50b59',
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
@@ -436,7 +436,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 10,
   },
   outlineButtonText: {
-    color: '#b5263b',
+    color: '#e50b59',
     fontSize: 11,
     fontWeight: '900',
   },

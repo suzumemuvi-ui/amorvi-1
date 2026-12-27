@@ -17,7 +17,7 @@ export const RADAR_MODES: { [key in RadarMode]: RadarModeConfig } = {
   love: {
     name: 'Love Radar',
     icon: 'heart',
-    color: '#bd2638',
+    color: '#f20b5f',
     description: 'Find romantic connections',
     filterGoals: ['relationship', 'dating'],
   },
@@ -31,7 +31,7 @@ export const RADAR_MODES: { [key in RadarMode]: RadarModeConfig } = {
   business: {
     name: 'Business Radar',
     icon: 'briefcase',
-    color: '#9f2035',
+    color: '#d9004f',
     description: 'Professional networking',
     filterGoals: ['networking', 'business'],
   },
@@ -92,7 +92,7 @@ export const INTEREST_ZONES: InterestZone[] = [
     name: 'Travelers',
     interest: 'travel',
     icon: '✈️',
-    color: '#9f2035',
+    color: '#d9004f',
     latitude: 41.9981,
     longitude: 21.4254,
     radius: 800,

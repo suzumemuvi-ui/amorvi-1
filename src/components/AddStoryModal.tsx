@@ -172,7 +172,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
           <View style={styles.optionsContainer}>
             <TouchableOpacity style={styles.option} onPress={handleCamera}>
               <LinearGradient
-                colors={['#bd2638', '#9f2035']}
+                colors={['#f20b5f', '#d9004f']}
                 style={styles.optionIcon}
               >
                 <Icon name="camera" size={32} color="#FFF" />
@@ -182,7 +182,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
 
             <TouchableOpacity style={styles.option} onPress={handleVideo}>
               <LinearGradient
-                colors={['#762333', '#bd2638']}
+                colors={['#762333', '#f20b5f']}
                 style={styles.optionIcon}
               >
                 <Icon name="videocam" size={32} color="#FFF" />
@@ -192,7 +192,7 @@ export const AddStoryModal: React.FC<AddStoryModalProps> = ({
 
             <TouchableOpacity style={styles.option} onPress={handleGallery}>
               <LinearGradient
-                colors={['#9f2035', '#762333']}
+                colors={['#d9004f', '#762333']}
                 style={styles.optionIcon}
               >
                 <Icon name="images" size={32} color="#FFF" />
@@ -281,7 +281,7 @@ const styles = StyleSheet.create({
     borderColor: 'transparent',
   },
   selectedSticker: {
-    borderColor: '#9f2035',
+    borderColor: '#d9004f',
   },
   sticker: {
     fontSize: 18,
@@ -312,7 +312,7 @@ const styles = StyleSheet.create({
     color: '#000',
   },
   addStoryButton: {
-    backgroundColor: '#9f2035',
+    backgroundColor: '#d9004f',
     borderRadius: 15,
     paddingVertical: 12,
     marginHorizontal: 20,

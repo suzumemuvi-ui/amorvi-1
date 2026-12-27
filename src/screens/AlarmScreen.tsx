@@ -165,7 +165,7 @@ const AlarmScreen = () => {
 
   return (
     <LinearGradient
-      colors={['#762333', '#a91f35', '#d66a72', '#f1b0a8']}
+      colors={['#762333', '#c90049', '#ff6b8f', '#ffc4d2']}
       style={styles.container}
     >
       <StatusBar barStyle="light-content" />
@@ -225,7 +225,7 @@ const AlarmScreen = () => {
               >
                 <View style={styles.userPin}>
                   <LinearGradient
-                    colors={['#bd2638', '#9f2035']}
+                    colors={['#f20b5f', '#d9004f']}
                     style={styles.userAvatarGradient}
                   >
                     <Icon name="heart" size={20} color="#FFF" />
@@ -239,7 +239,7 @@ const AlarmScreen = () => {
           {/* Center Heart */}
           <View style={styles.radarCenter}>
             <LinearGradient
-              colors={['#bd2638', '#9f2035']}
+              colors={['#f20b5f', '#d9004f']}
               style={styles.centerHeart}
             >
               <Icon name="heart" size={40} color="#FFF" />
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     borderWidth: 2,
     borderColor: '#FFF',
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 8,
@@ -396,7 +396,7 @@ const styles = StyleSheet.create({
     borderRadius: 35,
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.8,
     shadowRadius: 20,
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(189, 38, 56, 0.6)',
     justifyContent: 'center',
     alignItems: 'center',
-    shadowColor: '#bd2638',
+    shadowColor: '#f20b5f',
     shadowOffset: { width: 0, height: 0 },
     shadowOpacity: 0.5,
     shadowRadius: 20,
